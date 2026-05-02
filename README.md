@@ -39,7 +39,7 @@ the risky long tail.
 
 Register this repo as a marketplace:
 ```
-/plugin marketplace add lidor/setup-project
+/plugin marketplace add lidor1602/Setup-Project
 ```
 
 Install the skill:
