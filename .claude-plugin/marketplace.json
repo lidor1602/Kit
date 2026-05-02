@@ -1,0 +1,18 @@
+{
+  "name": "lidor-skills",
+  "owner": {
+    "name": "Lidor"
+  },
+  "metadata": {
+    "description": "Personal Claude Code skills by Lidor — project setup, security-vetted skill installation",
+    "homepage": "https://github.com/lidor/claude-skills"
+  },
+  "plugins": [
+    {
+      "name": "setup-project",
+      "version": "1.0.0",
+      "source": "./",
+      "description": "Auto-detects project stack and installs the right skills, plugins, and hooks with 3-layer security vetting"
+    }
+  ]
+}

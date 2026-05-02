@@ -1,0 +1,8 @@
+{
+  "name": "setup-project",
+  "version": "1.0.0",
+  "description": "Auto-detects project stack and installs the right skills, plugins, and hooks with security vetting",
+  "author": "Lidor",
+  "skills": ["setup-project"],
+  "commands": ["setup-project"]
+}
