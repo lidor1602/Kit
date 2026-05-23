@@ -2,56 +2,76 @@
 
 My curated Claude Code loadout. Edit freely — new finds go here, junk gets deleted.
 
-Used by the `/load-arsenal` command. Tag rows with stack names (`react`, `python`,
-`rust`, etc.) or `always`. On `/load-arsenal`, the runner detects the project's
-stack and installs only items whose tags match.
+**Two-tier model:**
+- **Plugins** are the install unit (each bundles many skills)
+- **Skills cheat-sheet** is just per-stack guidance (recorded into each project's trail, not installed separately)
+
+Use `/load-arsenal` to install matching items into the current project.
+Use `/arsenal-add <github-source>` to vet a new entry before adding it here.
 
 ---
 
-## ⚙️ Skills
+## 🛡️ Trusted authors (security stage auto-pass)
 
-| Name | Source | Tags | Why |
-|------|--------|------|-----|
-| superpowers | obra/superpowers | always | Brainstorm → plan → TDD → review workflow |
-| frontend-patterns | affaan-m/everything-claude-code | react, vue, vite, next | UI patterns + a11y checks |
-| e2e-testing | affaan-m/everything-claude-code | react, vue, vite, next | Playwright wiring |
-| nextjs-turbopack | affaan-m/everything-claude-code | next | Next.js specifics |
-| python-patterns | affaan-m/everything-claude-code | python | PEP 8, type hints, idioms |
-| django-patterns | affaan-m/everything-claude-code | django | Django architecture |
-| django-tdd | affaan-m/everything-claude-code | django | Test-first Django |
-| postgres-patterns | affaan-m/everything-claude-code | postgres, prisma | Query patterns, indexing |
-| rust-patterns | affaan-m/everything-claude-code | rust | Ownership + idioms |
-| rust-build | affaan-m/everything-claude-code | rust | Borrow checker rescue |
-| golang-patterns | affaan-m/everything-claude-code | go | Idiomatic Go |
-| docker-patterns | affaan-m/everything-claude-code | docker | Compose + multi-stage builds |
+GitHub owners pre-vetted. `/arsenal-add` auto-passes the security stage for these.
+
+| Owner | Trust reason |
+|-------|--------------|
+| anthropics | Anthropic-official |
+| obra | Superpowers author |
+| affaan-m | ECC author |
+| thedotmack | claude-mem author |
+
+---
+
+## 🧱 Plugins
+
+Each row = one `/plugin install`. All sub-skills come bundled.
+
+| Name | Source | Marketplace ID | Tags | Why |
+|------|--------|----------------|------|-----|
+| superpowers | obra/superpowers | superpowers-dev | always | Brainstorm/TDD/debugging/plans skills |
+| everything-claude-code | affaan-m/everything-claude-code | everything-claude-code | always | Comprehensive cross-stack skills bundle |
+| claude-mem | thedotmack/claude-mem | thedotmack | always | Cross-session memory + smart code search |
+
+## ⚙️ Skills cheat-sheet (per-stack reach-for-these-first)
+
+These are recorded into `<project>/.claude/ARSENAL_INSTALLED.md` so future Claude
+sessions know which skills (already inside the installed plugins) to reach for.
+
+| Skill | From plugin | Tags | Why |
+|-------|-------------|------|-----|
+| superpowers:brainstorming | superpowers | always | Design before building |
+| superpowers:test-driven-development | superpowers | always | RED → GREEN → REFACTOR |
+| frontend-patterns | everything-claude-code | react, vue, vite | UI patterns + a11y |
+| python-patterns | everything-claude-code | python | PEP 8, type hints, idioms |
+| claude-mem:smart-explore | claude-mem | always | Token-efficient AST code search |
+
+(Add more rows as you find what works for your projects.)
 
 ## 🪝 Hooks
 
 | Name | Event | Matcher | Command | Tags |
 |------|-------|---------|---------|------|
-| prettier-on-save | PostToolUse | Write\|Edit | `npx prettier --write "$CLAUDE_TOOL_INPUT_FILE_PATH" 2>/dev/null \|\| true` | typescript, javascript, react, vue |
+| prettier-on-save | PostToolUse | Write\|Edit | `npx prettier --write "$CLAUDE_TOOL_INPUT_FILE_PATH" 2>/dev/null \|\| true` | typescript, react |
 | black-on-save | PostToolUse | Write\|Edit | `python -m black "$CLAUDE_TOOL_INPUT_FILE_PATH" 2>/dev/null \|\| true` | python |
-| rustfmt-on-save | PostToolUse | Write\|Edit | `rustfmt "$CLAUDE_TOOL_INPUT_FILE_PATH" 2>/dev/null \|\| true` | rust |
-| gofmt-on-save | PostToolUse | Write\|Edit | `gofmt -w "$CLAUDE_TOOL_INPUT_FILE_PATH" 2>/dev/null \|\| true` | go |
 
 ## 🔌 MCPs
 
 | Name | Command | Env (secrets) | Tags |
 |------|---------|---------------|------|
 | context7 | `npx -y @upstash/context7-mcp` | — | always |
-| playwright | `npx -y @playwright/mcp` | — | react, vue, vite, next |
 | github | `npx -y @modelcontextprotocol/server-github` | `GITHUB_TOKEN` | always |
 
 ---
 
-## How to add to your arsenal
+## How to grow
 
-1. Find a skill/hook/MCP worth adopting.
-2. Add a row to the right table.
-3. Tag with the stacks where it earns its slot. Use `always` for universals.
-4. Next `/load-arsenal` picks it up automatically.
+- **Find a tool on GitHub:** run `/arsenal-add <owner>/<repo>` — it runs security + duplicate gates before adding.
+- **Find a tool you already trust** (manual add): edit this file, add the row, save.
 
-## How to remove
+## Tags
 
-Delete the row. `/load-arsenal` won't install it on future projects. Existing
-projects keep what they have (this tool does not uninstall).
+- `always` — every project
+- Stack tags: `react`, `vue`, `vite`, `next`, `python`, `django`, `rust`, `go`, `java`, `kotlin`, `android`, `swift`, `docker`, `postgres`, `prisma`, `typescript`, `javascript`
+- Invent your own (e.g. `finance`, `ml`, `mobile`) — runner matches strings literally

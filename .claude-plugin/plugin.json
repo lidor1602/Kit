@@ -1,8 +1,8 @@
 {
   "name": "arsenal",
-  "version": "2.0.0",
-  "description": "Personal Claude Code project bootstrapper. One arsenal.md file holds your curated skills/hooks/MCPs; /load-arsenal installs the subset matching the current project's stack.",
+  "version": "3.0.0",
+  "description": "Personal Claude Code project bootstrapper. One arsenal.md file holds your curated Plugins/Hooks/MCPs (+ a per-stack skills cheat-sheet). /load-arsenal installs the subset matching the current project's stack. /arsenal-add vets new GitHub-sourced entries (security + duplicate check) before adding them.",
   "author": "Lidor",
-  "skills": ["load-arsenal"],
-  "commands": ["load-arsenal"]
+  "skills": ["load-arsenal", "arsenal-add"],
+  "commands": ["load-arsenal", "arsenal-add"]
 }

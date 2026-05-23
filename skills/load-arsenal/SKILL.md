@@ -1,28 +1,32 @@
 # Load Arsenal
 
-Read the user's personal `~/.claude/arsenal.md`, detect the current project's
-tech stack, and install the subset of skills/hooks/MCPs whose tags match.
+Read `~/.claude/arsenal.md`, detect the current project's tech stack, install
+the matching Plugins / Hooks / MCPs, and write a per-project trail listing the
+preferred sub-skills for this stack (from the cheat-sheet section).
 
-This is a **personal bootstrapper**. The user maintains the arsenal — you do not
-audit it, second-guess it, or add things that aren't in it.
+This is a **personal bootstrapper**. The user maintains the arsenal — you do
+not audit it, second-guess it, or add things that aren't in it.
 
 ## When to Activate
 
 Activate when ANY of these are true:
 - User runs `/load-arsenal`
 - User says: "load arsenal", "load my loadout", "setup project", "install my skills"
-- New project detected (no `.claude/ARSENAL_INSTALLED.md` exists yet) AND user starts work AND has `~/.claude/arsenal.md`
+- New project detected (no `.claude/ARSENAL_INSTALLED.md` exists yet) AND user
+  starts work AND has `~/.claude/arsenal.md`
 
 Do NOT activate mid-task or in the middle of unrelated implementation work.
 
-## Reference Files
+## Reference
 
-Before starting, read these from your skill directory if present:
-- `stack-detection.md` — extended stack detection rules (optional helper)
-- `install-primitives.md` — exact mechanics per item type (optional helper)
+The authoritative arsenal is always `~/.claude/arsenal.md`.
 
-The authoritative arsenal is always `~/.claude/arsenal.md`. Do not use any
-hardcoded list of skills in this SKILL.md as a fallback.
+`arsenal.md` has FIVE sections you must parse:
+1. `## 🛡️ Trusted authors` — NOT used by load-arsenal (used by /arsenal-add)
+2. `## 🧱 Plugins` — what to actually install
+3. `## ⚙️ Skills cheat-sheet` — per-stack reach-for-these-first guide
+4. `## 🪝 Hooks` — to merge into project's `.claude/settings.json`
+5. `## 🔌 MCPs` — to merge into `~/.claude/settings.json.mcpServers`
 
 ---
 
@@ -41,38 +45,41 @@ If it does not exist:
   ```
 - Exit.
 
-If it exists but cannot be parsed (no Skills/Hooks/MCPs tables found):
-- Tell the user what was expected and exit. Do not guess.
+If it exists but the expected sections cannot be parsed, tell the user which
+sections were expected and exit. Do not guess.
 
 ---
 
 ## Step 2 — Parse Arsenal
 
-The file has three sections, each with a markdown table:
+### Plugins table
+Columns: `Name | Source | Marketplace ID | Tags | Why`
+- `Source` is `<owner>/<repo>` for `/plugin marketplace add`
+- `Marketplace ID` is the name to use after `@` in `/plugin install` (this is what the marketplace's marketplace.json self-declares as `name`)
 
-### Skills table
-Columns: `Name | Source | Tags | Why`
-- `Source` is a GitHub `owner/repo` path (e.g., `obra/superpowers`)
-- `Tags` is a comma-separated list (e.g., `react, vite, typescript`)
+### Skills cheat-sheet table
+Columns: `Skill | From plugin | Tags | Why`
+- These are NOT installed individually. They are recorded into the project trail
+  as "preferred skills for this stack" so future sessions know which to reach for.
 
 ### Hooks table
 Columns: `Name | Event | Matcher | Command | Tags`
-- `Event` is one of: `PreToolUse`, `PostToolUse`, `Stop`, `SessionStart`, etc.
-- `Matcher` is the Claude Code matcher pattern (e.g., `Write|Edit`, `Bash(git commit*)`)
-- `Command` is the shell command. Backticks in the cell are literal — strip them.
+- `Event` is one of `PreToolUse`, `PostToolUse`, `Stop`, `SessionStart`, etc.
+- `Matcher` is the Claude Code matcher pattern. Pipe `|` is escaped as `\|` in
+  markdown tables — restore it during parse.
+- `Command` may contain backticks (literal — strip them).
 
 ### MCPs table
 Columns: `Name | Command | Env (secrets) | Tags`
-- `Command` is the shell command to start the MCP server (e.g., `npx -y @upstash/context7-mcp`)
-- `Env (secrets)` is comma-separated env var names. `—` or empty means none.
+- `Env (secrets)` is comma-separated env var NAMES. `—` or empty means none.
 
-Skip rows with empty/missing `Name`. Trim whitespace from every cell.
+Skip rows with empty `Name`. Trim whitespace from every cell.
 
 ---
 
 ## Step 3 — Detect Stack
 
-Read these files from the project root (skip if absent):
+Read these files from the project root (skip absent):
 - `package.json`, `tsconfig.json`, `next.config.js`, `next.config.ts`
 - `vite.config.ts`, `vite.config.js`, `tailwind.config.js`, `tailwind.config.ts`
 - `requirements.txt`, `pyproject.toml`, `manage.py`
@@ -83,7 +90,7 @@ Read these files from the project root (skip if absent):
 
 Also check directories: `src/components/`, `src/pages/`, `src/app/`
 
-Build the set of **detected tags** using this mapping (add a tag if its trigger matches):
+Build the **detected tags** set using this mapping:
 
 | Trigger | Tag(s) added |
 |---|---|
@@ -106,24 +113,24 @@ Build the set of **detected tags** using this mapping (add a tag if its trigger 
 | `docker-compose.*` | `docker` |
 | `prisma/schema.prisma` | `prisma`, `postgres` |
 
-Always add the implicit tag `always`. It matches every project.
+Always add the implicit tag `always`.
 
 ---
 
 ## Step 4 — Filter Arsenal by Tags
 
-For each item in each table:
+For each row in each section:
 - Parse its tag list.
 - If ANY of its tags appears in the detected-tags set, **include** it.
 - Otherwise, **skip** it.
 
-Count: matched, skipped.
+Count matched/skipped for each of: Plugins, Skills, Hooks, MCPs.
 
 ---
 
 ## Step 5 — Present the Plan
 
-Render a single block in this exact shape (substitute values):
+Render this block (substitute values):
 
 ```
 ╔═══════════════════════════════════════════════════════════╗
@@ -131,94 +138,95 @@ Render a single block in this exact shape (substitute values):
 ║  Detected: <comma-separated tags, omitting "always">       ║
 ╚═══════════════════════════════════════════════════════════╝
 
-⚙️  <N> SKILLS match
+🧱  <N> PLUGINS match
   ✓ <name>                  [<tags>]      <why>
   ...
 
+⚙️  <N> PREFERRED SKILLS  (recorded, not installed — already inside plugins)
+  • <skill>                 [<tags>]      <why>
+  ...
+
 🪝  <N> HOOKS match
-  ✓ <name>                  [<tags>]      <event> → <command>
+  ✓ <name>                  [<tags>]      <event> → <command (truncated)>
   ...
 
 🔌  <N> MCPs match
   ✓ <name>                  [<tags>]      <command>
   ...
 
-⏭️  <N> items in arsenal don't match — skipped
+⏭️  <N> items don't match this stack — skipped
 
 Install all? [Y / n / pick]
 ```
 
-- Use ✓ for items NOT already installed (will install)
-- Use • for items ALREADY installed (will skip — detected per Step 6 checks below)
-- If a section has 0 matches, OMIT the whole section (don't print a blank header)
+- `✓` = will install (not already present)
+- `•` = will record but not install (skills cheat-sheet entries)
+- `◯` = already installed (will skip)
+- If a section has 0 matches, OMIT the whole section header
 
-Wait for the user's answer.
-- `Y` / `y` / empty → proceed to install everything shown with ✓
+Wait for user answer:
+- `Y` / `y` / empty → install everything shown with ✓
 - `n` / `N` → abort with "No changes." and exit
-- `pick` → present each ✓ item as `[1] superpowers — install? (Y/n)` one at a time; collect the kept set; then proceed
+- `pick` → walk each ✓ item one at a time as `[1] <name> — install? (Y/n)`,
+  collect kept set, then proceed
 
 ---
 
 ## Step 6 — Install (per type)
 
-For each item to install, run the type-specific primitive. Stop and report any error; do NOT continue past a failed install of the same kind.
+### 6a. Plugins (the actual install unit for skills)
 
-### Skills
+For each Plugins row:
+1. Check if `<name>@<marketplace-id>` is already in installed plugins. If yes,
+   mark as already installed and skip.
+2. Check if the marketplace is already registered. If not, run:
+   ```
+   /plugin marketplace add <Source>
+   ```
+3. Install:
+   ```
+   /plugin install <Name>@<Marketplace ID>
+   ```
+4. Verify by re-listing plugins. If install failed, report the error and
+   continue with the next plugin. Do not abort the entire run.
 
-1. Check if the skill is already installed: list installed plugins; if `<name>@<marketplace>` is present, mark as already installed and skip.
-2. Check if the marketplace is registered: if not, run
-   ```
-   /plugin marketplace add <source>
-   ```
-3. Run
-   ```
-   /plugin install <name>@<marketplace-id-from-marketplace-add>
-   ```
-4. Verify the install succeeded by listing plugins again. If not, report the error and skip the rest of the Skills section's items only if the failure looks marketplace-wide; otherwise continue with the next skill.
+### 6b. Hooks
 
-### Hooks
-
-1. Read `<project>/.claude/settings.json`. If it doesn't exist, start with `{}`.
+For each matched Hooks row:
+1. Read `<project>/.claude/settings.json`. If absent, start with `{}`.
 2. Ensure `hooks.<Event>` is an array.
 3. Build the hook entry:
    ```json
    {
-     "matcher": "<matcher>",
+     "matcher": "<Matcher>",
      "hooks": [
-       { "type": "command", "command": "<command>" }
+       { "type": "command", "command": "<Command>" }
      ]
    }
    ```
-4. Idempotency: if an existing entry has the same `matcher` AND contains a hook with the same `command`, skip — already installed.
-5. Otherwise, append the new entry. Never overwrite or delete any existing entry.
+4. Idempotency: if an existing entry has the same `matcher` AND contains a hook
+   with the same `command`, skip.
+5. Otherwise, append. Never overwrite or delete an existing entry.
 6. Show the user a diff of the new `.claude/settings.json` before writing.
 7. Write the merged file.
 
-### MCPs
+### 6c. MCPs
 
-1. Read `~/.claude/settings.json`. If it doesn't exist, start with `{}`.
+For each matched MCPs row:
+1. Read `~/.claude/settings.json`. If absent, start with `{}`.
 2. Ensure `mcpServers` is an object.
-3. Idempotency: if `mcpServers[<name>]` exists AND its `command` matches, skip.
-4. For each env-var name listed in `Env (secrets)`:
-   - Check if the env var is already set on the user's machine (read `$ENV_VAR`). If set, use it.
-   - Otherwise, prompt the user inline: `Enter <ENV_VAR> for MCP "<name>" (leave empty to skip this MCP):`
-   - If the user provides empty input, skip this MCP entirely — do not partially install it.
-5. Build the MCP entry:
-   ```json
-   {
-     "command": "<command-binary>",
-     "args": ["<arg1>", "<arg2>", ...],
-     "env": { "<ENV_VAR>": "<value>" }
-   }
-   ```
-6. Show the user the diff of `~/.claude/settings.json` before writing (mask secret values as `***` in the displayed diff).
-7. Write the merged file.
+3. Idempotency: if `mcpServers[<Name>]` exists AND its `command` matches, skip.
+4. For each env var in `Env (secrets)`:
+   - If the var is already set on the user's machine (`process.env`), use it.
+   - Otherwise, prompt: `Enter <ENV_VAR> for MCP "<name>" (empty = skip MCP):`
+   - Empty input → skip this MCP entirely (no partial install).
+5. Build the entry; show the user a diff (mask secret VALUES as `***`); write.
 
 ---
 
-## Step 7 — Write the Trail
+## Step 7 — Write the Trail (includes preferred skills cheat-sheet)
 
-After installs complete, write `<project>/.claude/ARSENAL_INSTALLED.md`:
+Write `<project>/.claude/ARSENAL_INSTALLED.md`:
 
 ```markdown
 # Arsenal loadout — <YYYY-MM-DD>
@@ -227,16 +235,29 @@ Installed via /load-arsenal from ~/.claude/arsenal.md
 
 Stack detected: <comma-separated tags>
 
-Skills:  <comma-separated names that were installed THIS run>
-Hooks:   <comma-separated names>
-MCPs:    <comma-separated names>
+## 🧱 Plugins installed this run
+- <name>@<marketplace-id> — <why>
 
-Already-installed (skipped this run):
-  Skills: <names>
-  Hooks:  <names>
-  MCPs:   <names>
+## 🧱 Plugins already present (skipped)
+- <name>@<marketplace-id>
 
-To update: edit ~/.claude/arsenal.md, re-run /load-arsenal.
+## ⚙️ Preferred skills for this stack
+(These are already available inside the installed plugins. Reach for them first
+when working in this project.)
+
+- **superpowers:brainstorming** — Design before building
+- **frontend-patterns** — UI patterns + a11y
+- **e2e-testing** — Playwright wiring
+- ...
+
+## 🪝 Hooks merged into .claude/settings.json
+- <name> (<event> / <matcher>)
+
+## 🔌 MCPs merged into ~/.claude/settings.json
+- <name>
+
+## To update
+Edit `~/.claude/arsenal.md`, re-run `/load-arsenal`.
 ```
 
 If the file already exists, prepend the new entry — never overwrite history.
@@ -245,14 +266,15 @@ If the file already exists, prepend the new entry — never overwrite history.
 
 ## Step 8 — Report
 
-Print a final compact summary:
+Final compact summary to the user:
 
 ```
 ✓ Arsenal loaded.
-   Skills:  N installed, M already present
-   Hooks:   N installed, M already present
-   MCPs:    N installed, M already present
-   Trail:   .claude/ARSENAL_INSTALLED.md
+   Plugins:  N installed, M already present
+   Skills:   N preferred skills recorded for stack
+   Hooks:    N installed, M already present
+   MCPs:     N installed, M already present
+   Trail:    .claude/ARSENAL_INSTALLED.md
 ```
 
 ---
@@ -260,10 +282,10 @@ Print a final compact summary:
 ## Rules (Non-Negotiable)
 
 - **NEVER install anything not in `~/.claude/arsenal.md`** — no implicit additions.
+- **NEVER install individual skills as plugins** — skills come bundled inside plugins (Plugins table). The Skills cheat-sheet is recorded, not installed.
 - **NEVER overwrite existing hooks or settings.json entries** — merge only.
-- **NEVER write a secret value into `arsenal.md`** — secrets only live in user's env or `~/.claude/settings.json.mcpServers.*.env`.
+- **NEVER write a secret VALUE into `arsenal.md`** — only env-var NAMES.
 - **NEVER skip the diff preview** before writing settings.json files.
 - **NEVER silently skip a failure** — report what failed and why.
 - **ALWAYS show what matched, what didn't, and what's already installed** in Step 5.
 - **ALWAYS make `/load-arsenal` idempotent** — re-running on an unchanged arsenal + project must be a clean no-op.
-- If the arsenal lists a skill from a source the user does not recognize, that's the user's problem — the skill does not audit user choices.

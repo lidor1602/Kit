@@ -10,9 +10,9 @@
   "plugins": [
     {
       "name": "arsenal",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "source": "./",
-      "description": "Personal project bootstrapper — install your curated skills/hooks/MCPs per project from one arsenal.md file"
+      "description": "Personal project bootstrapper — install your curated Plugins/Hooks/MCPs per project from one arsenal.md file. Includes /arsenal-add with 2-stage security + duplicate vetting for GitHub-sourced additions."
     }
   ]
 }
