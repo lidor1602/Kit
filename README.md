@@ -1,72 +1,93 @@
-# setup-project
+# 🔫 Arsenal
 
-A Claude Code skill that auto-detects your project's tech stack and installs
-the right skills, plugins, and hooks — with a 3-layer security audit before
-touching anything.
+A personal Claude Code project bootstrapper. One curated `arsenal.md` file holds
+**your** Skills + Hooks + MCPs. A `/load-arsenal` command reads it, detects the
+current project's stack, and installs the subset whose tags match.
 
-## What it does
+**Single-user tool.** No public-marketplace security audits — you trust your own
+list. That's the entire premise.
 
-1. **Detects your stack** — reads package.json, Cargo.toml, go.mod, requirements.txt, etc.
-2. **Maps to skills** — picks the right skill set for your language + framework
-3. **Security audits each candidate** — 3 checks before any install:
-   - Trusted marketplace whitelist (hard block if not listed)
-   - Star count ≥ 2000 (hard block if below)
-   - SKILL.md content scan for prompt injection + exfiltration patterns
-4. **Shows you the plan** — full list of what will be installed, what was blocked and why
-5. **Installs on confirmation** — registers marketplaces, installs skills, configures hooks
-6. **Updates CLAUDE.md** — documents what's installed and why
+## How it works
 
-## Security Model
-
-Only installs from these trusted sources:
-
-| Source | Trust Level |
-|--------|-------------|
-| anthropics/claude-plugins-official | Tier 1 — Anthropic-vetted |
-| anthropics/skills | Tier 1 — Anthropic-built |
-| obra/superpowers (137k stars) | Tier 2 — verified community |
-| affaan-m/everything-claude-code (141k stars) | Tier 2 — verified community |
-| trailofbits/skills (5k stars) | Tier 2 — security-research-grade |
-| nextlevelbuilder/ui-ux-pro-max-skill (59.6k stars) | Tier 2 — UX/UI specialist |
-
-Everything else is blocked. No exceptions.
-
-Context: Snyk's ToxicSkills study (Feb 2026) found 36% of community skills
-contained prompt injection payloads. The 2000-star threshold cuts ~90% of
-the risky long tail.
-
-## Installation
-
-Register this repo as a marketplace:
 ```
+~/.claude/arsenal.md          ←  YOUR source of truth (edit freely)
+        │
+        ▼
+   /load-arsenal              ←  reads arsenal + detects stack + installs
+        │
+        ▼
+<project>/.claude/            ←  skills, hooks, MCPs installed
+       ARSENAL_INSTALLED.md   ←  record of what got installed and why
+```
+
+## Quick start
+
+```bash
+# 1. Register this plugin as a marketplace
 /plugin marketplace add lidor1602/Setup-Project
+
+# 2. Install the arsenal plugin
+/plugin install arsenal@lidor-skills
+
+# 3. Seed your arsenal file
+cp <plugin-path>/templates/arsenal.md ~/.claude/arsenal.md
+# (or write one from scratch — see template for the format)
+
+# 4. In any project, run:
+/load-arsenal
 ```
 
-Install the skill:
+## The arsenal file format
+
+Three markdown tables. One row per item. Tags drive what installs where.
+
+```markdown
+## ⚙️ Skills
+| Name | Source | Tags | Why |
+|------|--------|------|-----|
+| superpowers | obra/superpowers | always | Brainstorm → plan → TDD |
+| frontend-patterns | affaan-m/everything-claude-code | react, vue | UI patterns |
+
+## 🪝 Hooks
+| Name | Event | Matcher | Command | Tags |
+|------|-------|---------|---------|------|
+| prettier-on-save | PostToolUse | Write|Edit | `npx prettier --write "$FILE"` | typescript |
+
+## 🔌 MCPs
+| Name | Command | Env (secrets) | Tags |
+|------|---------|---------------|------|
+| context7 | `npx -y @upstash/context7-mcp` | — | always |
 ```
-/plugin install setup-project@lidor-skills
-```
 
-Or invoke directly with:
-```
-/setup-project
-```
+See `templates/arsenal.md` for the full seed file.
 
-## Usage
+## Tags
 
-Just say "setup project" or run `/setup-project` at the start of any project.
-The skill auto-triggers when starting work in a project with no `.claude/settings.json`.
+- `always` — installs on every project
+- Stack tags — `react`, `vue`, `vite`, `next`, `python`, `django`, `rust`, `go`,
+  `java`, `kotlin`, `android`, `swift`, `flutter`, `docker`, `postgres`, `prisma`,
+  `typescript`, `javascript`, `tailwind`
 
-## Adding More Trusted Sources
+A row can have multiple tags. If any tag matches the detected stack, it installs.
 
-Edit `skills/setup-project/trusted-sources.md` to add marketplaces.
-Before adding, verify:
-- Stars ≥ 2000
-- Repo age > 30 days
-- Known author or organization
-- Manually review a sample of SKILL.md files
+## Safety rules
 
-## Extending Stack Mappings
+- Never overwrites existing hooks / settings — merges only
+- Never writes secret VALUES into `arsenal.md` (only env-var NAMES)
+- Always shows a diff before writing `.claude/settings.json`
+- Re-running `/load-arsenal` on an unchanged arsenal is a clean no-op
+- Only installs what's in YOUR arsenal — never suggests or adds anything implicitly
 
-Edit `skills/setup-project/stack-mapper.md` to add new stacks or skills.
-Each entry needs: skill name, marketplace ID, star count.
+## Grow your arsenal
+
+Found a cool skill? Add a row. Stopped using one? Delete it. The arsenal is YOUR
+secret weapon — keep it sharp.
+
+## Project status
+
+v2.0.0 — full rewrite of the original `setup-project` plugin. Design spec at
+`docs/specs/2026-05-23-arsenal-design.md`.
+
+## License
+
+MIT.

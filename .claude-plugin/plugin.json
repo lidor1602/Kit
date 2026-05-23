@@ -1,8 +1,8 @@
 {
-  "name": "setup-project",
-  "version": "1.0.0",
-  "description": "Auto-detects project stack and installs the right skills, plugins, and hooks with security vetting",
+  "name": "arsenal",
+  "version": "2.0.0",
+  "description": "Personal Claude Code project bootstrapper. One arsenal.md file holds your curated skills/hooks/MCPs; /load-arsenal installs the subset matching the current project's stack.",
   "author": "Lidor",
-  "skills": ["setup-project"],
-  "commands": ["setup-project"]
+  "skills": ["load-arsenal"],
+  "commands": ["load-arsenal"]
 }
