@@ -1,4 +1,4 @@
-# 🔫 My Arsenal
+# 🧰 My Kit
 
 My curated Claude Code loadout. Edit freely — new finds go here, junk gets deleted.
 
@@ -6,14 +6,14 @@ My curated Claude Code loadout. Edit freely — new finds go here, junk gets del
 - **Plugins** are the install unit (each bundles many skills)
 - **Skills cheat-sheet** is just per-stack guidance (recorded into each project's trail, not installed separately)
 
-Use `/load-arsenal` to install matching items into the current project.
-Use `/arsenal-add <github-source>` to vet a new entry before adding it here.
+Use `/kit` to install matching items into the current project.
+Use `/kit-add <github-source>` to vet a new entry before adding it here.
 
 ---
 
 ## 🛡️ Trusted authors (security stage auto-pass)
 
-GitHub owners pre-vetted. `/arsenal-add` auto-passes the security stage for these.
+GitHub owners pre-vetted. `/kit-add` auto-passes the security stage for these.
 
 | Owner | Trust reason |
 |-------|--------------|
@@ -36,7 +36,7 @@ Each row = one `/plugin install`. All sub-skills come bundled.
 
 ## ⚙️ Skills cheat-sheet (per-stack reach-for-these-first)
 
-These are recorded into `<project>/.claude/ARSENAL_INSTALLED.md` so future Claude
+These are recorded into `<project>/.claude/KIT_INSTALLED.md` so future Claude
 sessions know which skills (already inside the installed plugins) to reach for.
 
 | Skill | From plugin | Tags | Why |
@@ -67,7 +67,7 @@ sessions know which skills (already inside the installed plugins) to reach for.
 
 ## How to grow
 
-- **Find a tool on GitHub:** run `/arsenal-add <owner>/<repo>` — it runs security + duplicate gates before adding.
+- **Find a tool on GitHub:** run `/kit-add <owner>/<repo>` — it runs security + duplicate gates before adding.
 - **Find a tool you already trust** (manual add): edit this file, add the row, save.
 
 ## Tags

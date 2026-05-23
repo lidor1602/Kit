@@ -1,28 +1,28 @@
-# Load Arsenal
+# Kit
 
-Read `~/.claude/arsenal.md`, detect the current project's tech stack, install
+Read `~/.claude/kit.md`, detect the current project's tech stack, install
 the matching Plugins / Hooks / MCPs, and write a per-project trail listing the
 preferred sub-skills for this stack (from the cheat-sheet section).
 
-This is a **personal bootstrapper**. The user maintains the arsenal — you do
+This is a **personal bootstrapper**. The user maintains the kit — you do
 not audit it, second-guess it, or add things that aren't in it.
 
 ## When to Activate
 
 Activate when ANY of these are true:
-- User runs `/load-arsenal`
-- User says: "load arsenal", "load my loadout", "setup project", "install my skills"
-- New project detected (no `.claude/ARSENAL_INSTALLED.md` exists yet) AND user
-  starts work AND has `~/.claude/arsenal.md`
+- User runs `/kit`
+- User says: "load kit", "load my loadout", "setup project", "install my skills"
+- New project detected (no `.claude/KIT_INSTALLED.md` exists yet) AND user
+  starts work AND has `~/.claude/kit.md`
 
 Do NOT activate mid-task or in the middle of unrelated implementation work.
 
 ## Reference
 
-The authoritative arsenal is always `~/.claude/arsenal.md`.
+The authoritative kit is always `~/.claude/kit.md`.
 
-`arsenal.md` has FIVE sections you must parse:
-1. `## 🛡️ Trusted authors` — NOT used by load-arsenal (used by /arsenal-add)
+`kit.md` has FIVE sections you must parse:
+1. `## 🛡️ Trusted authors` — NOT used by /kit (used by /kit-add)
 2. `## 🧱 Plugins` — what to actually install
 3. `## ⚙️ Skills cheat-sheet` — per-stack reach-for-these-first guide
 4. `## 🪝 Hooks` — to merge into project's `.claude/settings.json`
@@ -30,18 +30,18 @@ The authoritative arsenal is always `~/.claude/arsenal.md`.
 
 ---
 
-## Step 1 — Locate Arsenal
+## Step 1 — Locate Kit
 
-Read `~/.claude/arsenal.md`.
+Read `~/.claude/kit.md`.
 
 If it does not exist:
-- Look for a template at the plugin's `templates/arsenal.md`.
+- Look for a template at the plugin's `templates/kit.md`.
 - Tell the user:
   ```
-  No arsenal found at ~/.claude/arsenal.md
+  No kit found at ~/.claude/kit.md
   Create one from the template:
-    cp <plugin-path>/templates/arsenal.md ~/.claude/arsenal.md
-  Then run /load-arsenal again.
+    cp <plugin-path>/templates/kit.md ~/.claude/kit.md
+  Then run /kit again.
   ```
 - Exit.
 
@@ -50,7 +50,7 @@ sections were expected and exit. Do not guess.
 
 ---
 
-## Step 2 — Parse Arsenal
+## Step 2 — Parse Kit
 
 ### Plugins table
 Columns: `Name | Source | Marketplace ID | Tags | Why`
@@ -117,7 +117,7 @@ Always add the implicit tag `always`.
 
 ---
 
-## Step 4 — Filter Arsenal by Tags
+## Step 4 — Filter Kit by Tags
 
 For each row in each section:
 - Parse its tag list.
@@ -134,7 +134,7 @@ Render this block (substitute values):
 
 ```
 ╔═══════════════════════════════════════════════════════════╗
-║  🔫 ARSENAL → <project-folder-name>                        ║
+║  🧰 KIT → <project-folder-name>                            ║
 ║  Detected: <comma-separated tags, omitting "always">       ║
 ╚═══════════════════════════════════════════════════════════╝
 
@@ -226,12 +226,12 @@ For each matched MCPs row:
 
 ## Step 7 — Write the Trail (includes preferred skills cheat-sheet)
 
-Write `<project>/.claude/ARSENAL_INSTALLED.md`:
+Write `<project>/.claude/KIT_INSTALLED.md`:
 
 ```markdown
-# Arsenal loadout — <YYYY-MM-DD>
+# Kit loadout — <YYYY-MM-DD>
 
-Installed via /load-arsenal from ~/.claude/arsenal.md
+Installed via /kit from ~/.claude/kit.md
 
 Stack detected: <comma-separated tags>
 
@@ -257,7 +257,7 @@ when working in this project.)
 - <name>
 
 ## To update
-Edit `~/.claude/arsenal.md`, re-run `/load-arsenal`.
+Edit `~/.claude/kit.md`, re-run `/kit`.
 ```
 
 If the file already exists, prepend the new entry — never overwrite history.
@@ -269,23 +269,23 @@ If the file already exists, prepend the new entry — never overwrite history.
 Final compact summary to the user:
 
 ```
-✓ Arsenal loaded.
+✓ Kit loaded.
    Plugins:  N installed, M already present
    Skills:   N preferred skills recorded for stack
    Hooks:    N installed, M already present
    MCPs:     N installed, M already present
-   Trail:    .claude/ARSENAL_INSTALLED.md
+   Trail:    .claude/KIT_INSTALLED.md
 ```
 
 ---
 
 ## Rules (Non-Negotiable)
 
-- **NEVER install anything not in `~/.claude/arsenal.md`** — no implicit additions.
+- **NEVER install anything not in `~/.claude/kit.md`** — no implicit additions.
 - **NEVER install individual skills as plugins** — skills come bundled inside plugins (Plugins table). The Skills cheat-sheet is recorded, not installed.
 - **NEVER overwrite existing hooks or settings.json entries** — merge only.
-- **NEVER write a secret VALUE into `arsenal.md`** — only env-var NAMES.
+- **NEVER write a secret VALUE into `kit.md`** — only env-var NAMES.
 - **NEVER skip the diff preview** before writing settings.json files.
 - **NEVER silently skip a failure** — report what failed and why.
 - **ALWAYS show what matched, what didn't, and what's already installed** in Step 5.
-- **ALWAYS make `/load-arsenal` idempotent** — re-running on an unchanged arsenal + project must be a clean no-op.
+- **ALWAYS make `/kit` idempotent** — re-running on an unchanged kit + project must be a clean no-op.

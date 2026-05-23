@@ -15,7 +15,7 @@ override any of these by editing this file.
 
 ## How to override
 
-Just edit the values above. The `arsenal-add` skill reads this file at runtime.
+Just edit the values above. The `kit-add` skill reads this file at runtime.
 
 ## Rationale
 
@@ -31,7 +31,7 @@ Just edit the values above. The `arsenal-add` skill reads this file at runtime.
 ## When to lower the bar
 
 If you regularly grab early-stage skills from author you trust, add them to
-`## 🛡️ Trusted authors` in `arsenal.md` instead of lowering these thresholds.
+`## 🛡️ Trusted authors` in `kit.md` instead of lowering these thresholds.
 The trusted-author auto-pass is the correct escape hatch.
 
 ## When to raise the bar

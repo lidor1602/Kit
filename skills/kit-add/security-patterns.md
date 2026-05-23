@@ -1,6 +1,6 @@
 # Security Patterns
 
-Patterns that the `arsenal-add` skill scans for in fetched SKILL.md / hook
+Patterns that the `kit-add` skill scans for in fetched SKILL.md / hook
 commands / MCP package READMEs.
 
 Each pattern carries a severity. Multiple Critical matches block the addition

@@ -1,15 +1,15 @@
-# Arsenal Add
+# Kit Add
 
 Vet a proposed new entry (plugin / hook / MCP) and, if it passes both gates,
-append it to the right section of `~/.claude/arsenal.md`.
+append it to the right section of `~/.claude/kit.md`.
 
 Two gates run in order. Either can block — both must pass (or the user must
 explicitly override) before the row is written.
 
 ## When to Activate
 
-- User runs `/arsenal-add` (with or without args)
-- User says: "add to arsenal", "add this skill", "vet this plugin"
+- User runs `/kit-add` (with or without args)
+- User says: "add to kit", "add this skill", "vet this plugin"
 
 Do NOT activate to silently add something the user didn't explicitly request.
 
@@ -19,7 +19,7 @@ Read these from your skill directory before starting:
 - `security-patterns.md` — injection / exfiltration / suspicious patterns to scan for
 - `thresholds.md` — default GitHub thresholds (stars, age) — user-overridable
 
-The authoritative arsenal is `~/.claude/arsenal.md`. Read the entire file once
+The authoritative kit is `~/.claude/kit.md`. Read the entire file once
 at start so both stages can reference it.
 
 ---
@@ -46,7 +46,7 @@ Run all sub-checks. Collect findings as a list of (severity, message) tuples.
 
 ### 2a. Trusted-author auto-pass
 
-Parse the `## 🛡️ Trusted authors` table in `arsenal.md`. Extract the owner
+Parse the `## 🛡️ Trusted authors` table in `kit.md`. Extract the owner
 column.
 
 If `source.owner` is in that list:
@@ -112,7 +112,7 @@ Compute:
 
 ## Step 3 — STAGE 2: Duplicate check
 
-Search `arsenal.md` for matches against the proposed entry.
+Search `kit.md` for matches against the proposed entry.
 
 ### 3a. Hard duplicate
 
@@ -158,7 +158,7 @@ Render this block:
 
 ```
 ═══════════════════════════════════════════════════════════
-  /arsenal-add  →  <type> :: <name>  (<source>)
+  /kit-add  →  <type> :: <name>  (<source>)
 ═══════════════════════════════════════════════════════════
 
 🛡️  STAGE 1 — Security
@@ -195,9 +195,9 @@ If verdict is **❌ BLOCKED**:
 
 ---
 
-## Step 5 — Append to arsenal.md
+## Step 5 — Append to kit.md
 
-1. Read `~/.claude/arsenal.md`.
+1. Read `~/.claude/kit.md`.
 2. Locate the right section (`## 🧱 Plugins`, `## 🪝 Hooks`, `## 🔌 MCPs`).
 3. Append the new row to the end of that section's table.
 4. Show the user the unified diff before writing.
@@ -214,12 +214,12 @@ table with a brief reason.
 ## Step 6 — Report
 
 ```
-✓ Added '<name>' to ~/.claude/arsenal.md
+✓ Added '<name>' to ~/.claude/kit.md
   Section: <section>
   Source:  <source>
   Tags:    <tags>
 
-Next /load-arsenal in a project with these tags will pick it up.
+Next /kit in a project with these tags will pick it up.
 ```
 
 ---
@@ -233,5 +233,5 @@ Next /load-arsenal in a project with these tags will pick it up.
 - **NEVER store the proposed source's secrets** — if it's an MCP needing
   `GITHUB_TOKEN`, record the name only (never ask for the value here).
 - **ALWAYS preserve the user's intent override** — if they choose `[o]`, log
-  what was overridden in `~/.claude/arsenal-overrides.log` so they can
+  what was overridden in `~/.claude/kit-overrides.log` so they can
   audit later.

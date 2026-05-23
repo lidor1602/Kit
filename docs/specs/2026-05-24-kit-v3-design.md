@@ -1,8 +1,9 @@
-# Arsenal v3 — Plugins/Skills split + `/arsenal-add` gates
+# Kit v3 — Plugins/Skills split + `/kit-add` gates
 
 **Date:** 2026-05-24
 **Author:** Lidor
-**Status:** Approved (design phase) — implementation in progress
+**Status:** Approved + implemented
+**Renames:** Project was called "arsenal" in v2 (`2026-05-23-arsenal-design.md`). Renamed to "kit" in v3 for clarity (less aggressive, more universal). All file paths/commands/strings updated accordingly.
 **Builds on:** `2026-05-23-arsenal-design.md` (v2)
 
 ---
@@ -26,26 +27,26 @@ Two problems surfaced after v2 shipped:
 
 ## Changes
 
-### 1. Arsenal file restructure
+### 1. Kit file restructure
 
-New sections (in order):
+New sections (in order) in `~/.claude/kit.md`:
 1. `## 🛡️ Trusted authors` — owners whose repos auto-pass Stage 1
-2. `## 🧱 Plugins` — install units; what `/load-arsenal` actually installs
+2. `## 🧱 Plugins` — install units; what `/kit` actually installs
 3. `## ⚙️ Skills cheat-sheet` — per-stack reach-for-these-first guide; recorded
    into project trail, never installed individually
 4. `## 🪝 Hooks` (unchanged)
 5. `## 🔌 MCPs` (unchanged)
 
-### 2. `load-arsenal` runner
+### 2. `kit` runner
 
 - Install primitive for skills now installs PLUGINS, not individual skills.
 - New step writes a "Preferred skills for this stack" list into
-  `<project>/.claude/ARSENAL_INSTALLED.md` so future Claude sessions know which
+  `<project>/.claude/KIT_INSTALLED.md` so future Claude sessions know which
   sub-skills to reach for first.
 - Render shows skill rows with `•` (recorded) instead of `✓` (installed) so
   the user understands the distinction.
 
-### 3. New `/arsenal-add` command + `arsenal-add` skill
+### 3. New `/kit-add` command + `kit-add` skill
 
 Two gates run in order before any row is appended:
 
@@ -73,39 +74,54 @@ Two gates run in order before any row is appended:
 - ✅ PASS: append (with diff preview)
 - ⚠️ REVIEW NEEDED: surface findings + `[a]dd anyway / [e]dit / [n]o`
 - ❌ BLOCKED: surface findings + `[o]verride / [n]o` (logs to
-  `~/.claude/arsenal-overrides.log` for audit)
+  `~/.claude/kit-overrides.log` for audit)
 
-### 4. SessionStart hook (unchanged from v2)
+### 4. SessionStart hook (unchanged behavior, renamed file)
 
-Same `check-arsenal.js`. Still reminds on missing/stale trail.
+`hooks/check-kit.js`. Still reminds on missing/stale trail.
 
 ## File layout
 
 ```
-~/.claude/arsenal.md                 ← YOUR file (now with 5 sections)
-~/.claude/arsenal-overrides.log      ← audit log of any /arsenal-add overrides
+~/.claude/kit.md                     ← YOUR file (5 sections)
+~/.claude/kit-overrides.log          ← audit log of any /kit-add overrides
 
 G:\Claude\active\setup-project\
   ├── .claude-plugin/
-  │   ├── plugin.json                (skills: [load-arsenal, arsenal-add])
+  │   ├── plugin.json                (skills: [kit, kit-add])
   │   └── marketplace.json           (v3.0.0)
   ├── commands/
-  │   ├── load-arsenal.md            (unchanged)
-  │   └── arsenal-add.md             (NEW)
+  │   ├── kit.md
+  │   └── kit-add.md
   ├── skills/
-  │   ├── load-arsenal/SKILL.md      (updated for plugin install)
-  │   └── arsenal-add/               (NEW)
+  │   ├── kit/SKILL.md
+  │   └── kit-add/
   │       ├── SKILL.md
   │       ├── security-patterns.md
   │       └── thresholds.md
   ├── hooks/
-  │   ├── hooks.json                 (unchanged)
-  │   └── check-arsenal.js           (unchanged)
-  ├── templates/arsenal.md           (5-section template)
+  │   ├── hooks.json                 (references check-kit.js)
+  │   └── check-kit.js
+  ├── templates/kit.md
   └── docs/specs/
-      ├── 2026-05-23-arsenal-design.md       (v2, kept)
-      └── 2026-05-24-arsenal-v3-design.md    (this doc)
+      ├── 2026-05-23-arsenal-design.md       (v2 — historical, kept as-is)
+      └── 2026-05-24-kit-v3-design.md        (this doc)
 ```
+
+## Renamed terminology (arsenal → kit)
+
+| Old | New |
+|---|---|
+| 🔫 arsenal | 🧰 kit |
+| `~/.claude/arsenal.md` | `~/.claude/kit.md` |
+| `/load-arsenal` | `/kit` |
+| `/arsenal-add` | `/kit-add` |
+| Plugin name `arsenal` | `kit` |
+| Skill names `load-arsenal`, `arsenal-add` | `kit`, `kit-add` |
+| `ARSENAL_INSTALLED.md` | `KIT_INSTALLED.md` |
+| `~/.claude/arsenal-overrides.log` | `~/.claude/kit-overrides.log` |
+| `hooks/check-arsenal.js` | `hooks/check-kit.js` |
+| Repo dir `setup-project` | unchanged (GitHub repo stays `Setup-Project`) |
 
 ## Out of scope (v3)
 
@@ -117,17 +133,17 @@ G:\Claude\active\setup-project\
 
 ## Success criteria
 
-- `/load-arsenal` on financewhere correctly installs `superpowers`,
+- `/kit` on financewhere correctly installs `superpowers`,
   `everything-claude-code`, `claude-mem` (one install each, not 80) and writes
   a preferred-skills trail for the React+Vite+TS stack
-- `/arsenal-add anthropics/some-new-skill` auto-passes Stage 1 (trusted),
+- `/kit-add anthropics/some-new-skill` auto-passes Stage 1 (trusted),
   runs Stage 2, appends row on confirm
-- `/arsenal-add randomstranger/unknown-skill` produces both Stage 1 warnings
+- `/kit-add randomstranger/unknown-skill` produces both Stage 1 warnings
   AND a clear go/no-go prompt
-- `/arsenal-add affaan-m/everything-claude-code` produces hard duplicate block
-  (already in arsenal) — no override needed, just clear refusal
+- `/kit-add affaan-m/everything-claude-code` produces hard duplicate block
+  (already in kit) — no override needed, just clear refusal
 
 ## Non-goals
 
 - Replicating Snyk-style continuous vulnerability scanning
-- Building a community-shared arsenal (this is personal by design)
+- Building a community-shared kit (this is personal by design)

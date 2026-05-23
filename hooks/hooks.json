@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/check-arsenal.js\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/check-kit.js\"",
             "async": false
           }
         ]

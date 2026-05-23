@@ -4,15 +4,15 @@
     "name": "Lidor"
   },
   "metadata": {
-    "description": "Personal Claude Code skills by Lidor — arsenal bootstrapper",
+    "description": "Personal Claude Code skills by Lidor — kit bootstrapper",
     "homepage": "https://github.com/lidor1602/Setup-Project"
   },
   "plugins": [
     {
-      "name": "arsenal",
+      "name": "kit",
       "version": "3.0.0",
       "source": "./",
-      "description": "Personal project bootstrapper — install your curated Plugins/Hooks/MCPs per project from one arsenal.md file. Includes /arsenal-add with 2-stage security + duplicate vetting for GitHub-sourced additions."
+      "description": "Personal project bootstrapper — install your curated Plugins/Hooks/MCPs per project from one kit.md file. Includes /kit-add with 2-stage security + duplicate vetting for GitHub-sourced additions."
     }
   ]
 }
