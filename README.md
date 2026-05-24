@@ -30,7 +30,7 @@ sourced from a stranger's GitHub goes through the gates first.
 
 ```bash
 # 1. Register this plugin as a marketplace
-/plugin marketplace add lidor1602/Setup-Project
+/plugin marketplace add lidor1602/Kit
 
 # 2. Install the kit plugin
 /plugin install kit@lidor-skills
