@@ -21,12 +21,13 @@ Do NOT activate mid-task or in the middle of unrelated implementation work.
 
 The authoritative kit is always `~/.claude/kit.md`.
 
-`kit.md` has FIVE sections you must parse:
+`kit.md` has SIX sections you must parse:
 1. `## 🛡️ Trusted authors` — NOT used by /kit (used by /kit-add)
 2. `## 🧱 Plugins` — what to actually install
-3. `## ⚙️ Skills cheat-sheet` — per-stack reach-for-these-first guide
+3. `## ⚙️ Skills cheat-sheet` — per-stack reach-for-these-first guide (recorded, not installed)
 4. `## 🪝 Hooks` — to merge into project's `.claude/settings.json`
 5. `## 🔌 MCPs` — to merge into `~/.claude/settings.json.mcpServers`
+6. `## 📚 References` — non-installable resources (curated lists, design docs). Recorded into trail like cheat-sheet, never auto-installed.
 
 ---
 
@@ -73,7 +74,21 @@ Columns: `Name | Event | Matcher | Command | Tags`
 Columns: `Name | Command | Env (secrets) | Tags`
 - `Env (secrets)` is comma-separated env var NAMES. `—` or empty means none.
 
+### References table
+Columns: `Name | Source | Tags | Why`
+- These are NOT installed. They are recorded into the project trail
+  as "reference resources available for this stack" so future sessions know
+  they exist and what they're for. Treat exactly like the Skills cheat-sheet.
+
 Skip rows with empty `Name`. Trim whitespace from every cell.
+
+### Opt-in tags (never auto-detected)
+
+Some tags are explicitly opt-in — they never appear in the detected-tags set
+from Step 3 even if matched by file presence. These exist so the user can
+manually include heavyweight items via `pick` without them triggering on every
+project. Treat these tags as "skipped by default, includable via /kit pick":
+- `big-codebase` — for tools that only earn their keep on large multi-module repos
 
 ---
 
@@ -152,6 +167,10 @@ Render this block (substitute values):
 
 🔌  <N> MCPs match
   ✓ <name>                  [<tags>]      <command>
+  ...
+
+📚  <N> REFERENCES match  (recorded, not installed — external resources)
+  • <name>                  [<tags>]      <why>
   ...
 
 ⏭️  <N> items don't match this stack — skipped
@@ -255,6 +274,11 @@ when working in this project.)
 
 ## 🔌 MCPs merged into ~/.claude/settings.json
 - <name>
+
+## 📚 References available for this stack
+(External resources, not installed. Pull what you need into the project when relevant.)
+
+- **<name>** — `<source>` — <why>
 
 ## To update
 Edit `~/.claude/kit.md`, re-run `/kit`.

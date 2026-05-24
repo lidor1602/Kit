@@ -63,6 +63,12 @@ sessions know which skills (already inside the installed plugins) to reach for.
 | context7 | `npx -y @upstash/context7-mcp` | — | always |
 | github | `npx -y @modelcontextprotocol/server-github` | `GITHUB_TOKEN` | always |
 
+## 📚 References (non-installable — curated lists, design docs, etc.)
+
+| Name | Source | Tags | Why |
+|------|--------|------|-----|
+| awesome-design-md | VoltAgent/awesome-design-md | react, vue, vite, next | Real-world DESIGN.md files (Stripe, Vercel, Tesla) to seed UI work |
+
 ---
 
 ## How to grow
