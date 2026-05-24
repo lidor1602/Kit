@@ -86,7 +86,7 @@ Two gates run in order before any row is appended:
 ~/.claude/kit.md                     ← YOUR file (5 sections)
 ~/.claude/kit-overrides.log          ← audit log of any /kit-add overrides
 
-G:\Claude\active\setup-project\
+G:\Claude\active\kit\
   ├── .claude-plugin/
   │   ├── plugin.json                (skills: [kit, kit-add])
   │   └── marketplace.json           (v3.0.0)
@@ -121,7 +121,8 @@ G:\Claude\active\setup-project\
 | `ARSENAL_INSTALLED.md` | `KIT_INSTALLED.md` |
 | `~/.claude/arsenal-overrides.log` | `~/.claude/kit-overrides.log` |
 | `hooks/check-arsenal.js` | `hooks/check-kit.js` |
-| Repo dir `setup-project` | unchanged (GitHub repo stays `Setup-Project`) |
+| Local dir `setup-project` → `kit` | renamed for consistency |
+| GitHub repo `Setup-Project` → `Kit` (private) | renamed + made private |
 
 ## Out of scope (v3)
 
