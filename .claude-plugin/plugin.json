@@ -2,7 +2,7 @@
   "name": "kit",
   "version": "3.0.0",
   "description": "Personal Claude Code project bootstrapper. One kit.md file holds your curated Plugins/Hooks/MCPs (+ a per-stack skills cheat-sheet). /kit installs the subset matching the current project's stack. /kit-add vets new GitHub-sourced entries (security + duplicate check) before adding them.",
-  "author": "Lidor",
-  "skills": ["kit", "kit-add"],
-  "commands": ["kit", "kit-add"]
+  "author": {
+    "name": "Lidor"
+  }
 }
