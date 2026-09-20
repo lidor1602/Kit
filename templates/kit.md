@@ -30,7 +30,7 @@ Each row = one `/plugin install`. All sub-skills come bundled.
 
 | Name | Source | Marketplace ID | Tags | Why |
 |------|--------|----------------|------|-----|
-| superpowers | obra/superpowers | superpowers-dev | always | Brainstorm/TDD/debugging/plans skills |
+| superpowers | anthropics/claude-plugins-official | claude-plugins-official | always | Brainstorm/TDD/debugging/plans skills |
 | everything-claude-code | affaan-m/everything-claude-code | everything-claude-code | always | Comprehensive cross-stack skills bundle |
 | claude-mem | thedotmack/claude-mem | thedotmack | always | Cross-session memory + smart code search |
 

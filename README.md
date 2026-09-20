@@ -21,9 +21,11 @@ sourced from a stranger's GitHub goes through the gates first.
         │     - settings.json  (hooks merged)
         │     - KIT_INSTALLED.md  (trail + preferred-skills cheat sheet)
         │
-        └─→  /kit-add <source>  ← 2-stage vet before adding new entries
-                ├─ Stage 1: Security (whitelist / stars / age / content scan)
-                └─ Stage 2: Duplicate (same name? same source? functional overlap?)
+        ├─→  /kit-add <source>  ← 2-stage vet before adding new entries
+        │       ├─ Stage 1: Security (whitelist / stars / age / content scan)
+        │       └─ Stage 2: Duplicate (same name? same source? functional overlap?)
+        │
+        └─→  /kit-doctor        ← offline check: does kit.md still match reality?
 ```
 
 ## Quick start
@@ -43,11 +45,14 @@ cp <plugin-path>/templates/kit.md ~/.claude/kit.md
 
 # 5. Find a cool tool on GitHub? Vet + add it:
 /kit-add some-owner/cool-skills
+
+# 6. Every so often, make sure the file hasn't rotted:
+/kit-doctor
 ```
 
 ## The kit file format
 
-Five sections. Pick the right one to add to.
+Six sections. Pick the right one to add to.
 
 ```markdown
 ## 🛡️ Trusted authors
@@ -64,6 +69,9 @@ Five sections. Pick the right one to add to.
 
 ## 🔌 MCPs
 | Name | Command | Env (secrets) | Tags |
+
+## 📚 References
+| Name | Source | Tags | Why |
 ```
 
 See `templates/kit.md` for the full seed file.
@@ -105,9 +113,30 @@ row in `kit.md`. The kit is YOUR loadout — keep it sharp.
 If a project has no `KIT_INSTALLED.md`, the plugin's SessionStart hook
 injects a reminder so you don't forget to run `/kit` on first contact.
 If your `kit.md` is newer than the project's trail, it nudges you to
-re-load. Otherwise silent.
+re-load. Each nudge fires **once** per project per `kit.md` change
+(flag: `~/.claude/kit-nudged/<project-hash>`, never inside your repo), so a project you deliberately
+skip doesn't nag every session. Honours `CLAUDE_CONFIG_DIR`.
+
+## `/kit-doctor`
+
+`kit.md` is a hand-maintained table, and hand-maintained tables rot: a
+marketplace moves, a plugin gets installed by hand and never listed, a row
+gets added and never installed. `/kit-doctor` (or `npm run doctor`) checks
+it against `known_marketplaces.json` / `installed_plugins.json` offline:
+
+- `✗` a row's marketplace ID is wrong (same plugin installed from elsewhere), or a section is missing
+- `⚠` listed-but-not-installed, installed-but-not-listed, source/marketplace repo mismatch
+- `✓` row resolves and is installed
+
+## Tests
+
+`npm test` — Node's built-in runner, zero dependencies. Covers the
+SessionStart hook end-to-end (spawned against throwaway config dirs) and
+the doctor's every verdict.
 
 ## Project status
+
+v3.1.0 — `/kit-doctor` consistency check, once-only session nudge, `CLAUDE_CONFIG_DIR` support, test suite + CI. Patterns borrowed from [ponytail](https://github.com/DietrichGebert/ponytail)'s drift guards.
 
 v3.0.0 — Plugins/Skills split + `/kit-add` 2-stage vetting + rename from "arsenal" to "kit".
 
