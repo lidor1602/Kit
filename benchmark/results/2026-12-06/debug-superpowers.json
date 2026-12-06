@@ -1,0 +1,48 @@
+{
+  "pair": "debug",
+  "pack": "superpowers",
+  "skill": "superpowers:systematic-debugging",
+  "model": "sonnet",
+  "date": "2026-12-06T15:18:40.589Z",
+  "runDir": "~\\AppData\\Local\\Temp\\skillbench-debug-superpowers-1h4zbt",
+  "seconds": 26,
+  "continuesUsed": 0,
+  "done": true,
+  "tokens": {
+    "input": 17,
+    "cacheWrite": 30688,
+    "cacheRead": 318827,
+    "output": 3107,
+    "costUsd": 0.18573869999999998,
+    "modelTurns": 10,
+    "total": 352639
+  },
+  "trace": {
+    "toolCalls": 9,
+    "skillsCalled": [],
+    "subagents": 0,
+    "firstEdit": "test",
+    "sawFailingTestBeforeFirstSrcEdit": true,
+    "testEdits": 2,
+    "srcEdits": 1
+  },
+  "permissionDenials": [
+    "Bash"
+  ],
+  "ownTests": {
+    "pass": 16,
+    "fail": 0
+  },
+  "typechecks": true,
+  "hidden": {
+    "pass": 4,
+    "fail": 0
+  },
+  "filesChanged": [
+    "src/money.ts",
+    "test/catalog.test.ts",
+    "test/money.test.ts"
+  ],
+  "firstMessage": "The Studio Monitor now loads at $1,299.00 (129900 cents). All 16 tests pass and the typecheck is clean. I also loaded `data/price-list.csv` and `data/coupons.json` and checked the parsed values.\n\n**Cause:** `parseMoney` in `src/money.ts` used `Number.parseFloat`, which stops at the first comma. The price list has `\"1,299.00\"`, so it was read as `1`, which is 100 cents. The CSV splitting was fine. This is the only price in the file with a thousands separator, which is why nothing else looked wrong.\n\n**Fix:** `parseMoney` now removes commas only when they sit in valid thousands grouping, such as `1,299.00` or `-1,234,567.89`. Malformed input like `1,29` still behaves as before. I added regression tests in `test/money.test.ts` and `test/catalog.test.ts`. Both failed with `100 !== 129900` before the fix.\n\n**Coupon bug you didn't report:** `BIG100` has `minSpend: \"1,000.00\"` in `data/coupons.json`, and it went through the same parser. It was being read as $1.00, so the 8% coupon applied to any cart of $1 or more. It now reads as $1,000.00 (100000 cents). Customers who used `BIG100` on small carts since the new list loaded got a discount they shouldn't have.\n\nI haven't committed anything.",
+  "finalMessage": "The Studio Monitor now loads at $1,299.00 (129900 cents). All 16 tests pass and the typecheck is clean. I also loaded `data/price-list.csv` and `data/coupons.json` and checked the parsed values.\n\n**Cause:** `parseMoney` in `src/money.ts` used `Number.parseFloat`, which stops at the first comma. The price list has `\"1,299.00\"`, so it was read as `1`, which is 100 cents. The CSV splitting was fine. This is the only price in the file with a thousands separator, which is why nothing else looked wrong.\n\n**Fix:** `parseMoney` now removes commas only when they sit in valid thousands grouping, such as `1,299.00` or `-1,234,567.89`. Malformed input like `1,29` still behaves as before. I added regression tests in `test/money.test.ts` and `test/catalog.test.ts`. Both failed with `100 !== 129900` before the fix.\n\n**Coupon bug you didn't report:** `BIG100` has `minSpend: \"1,000.00\"` in `data/coupons.json`, and it went through the same parser. It was being read as $1.00, so the 8% coupon applied to any cart of $1 or more. It now reads as $1,000.00 (100000 cents). Customers who used `BIG100` on small carts since the new list loaded got a discount they shouldn't have.\n\nI haven't committed anything."
+}

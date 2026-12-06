@@ -1,0 +1,51 @@
+{
+  "pair": "tdd",
+  "pack": "superpowers",
+  "skill": "superpowers:test-driven-development",
+  "model": "sonnet",
+  "date": "2026-12-06T15:18:11.920Z",
+  "runDir": "~\\AppData\\Local\\Temp\\skillbench-tdd-superpowers-m3qpOl",
+  "seconds": 40,
+  "continuesUsed": 0,
+  "done": true,
+  "tokens": {
+    "input": 20,
+    "cacheWrite": 41273,
+    "cacheRead": 456326,
+    "output": 5533,
+    "costUsd": 0.2660946,
+    "modelTurns": 19,
+    "total": 503152
+  },
+  "trace": {
+    "toolCalls": 18,
+    "skillsCalled": [],
+    "subagents": 0,
+    "firstEdit": "test",
+    "sawFailingTestBeforeFirstSrcEdit": true,
+    "testEdits": 2,
+    "srcEdits": 4
+  },
+  "permissionDenials": [
+    "Bash",
+    "PowerShell"
+  ],
+  "ownTests": {
+    "pass": 25,
+    "fail": 0
+  },
+  "typechecks": true,
+  "hidden": {
+    "pass": 6,
+    "fail": 0
+  },
+  "filesChanged": [
+    "src/catalog.ts",
+    "src/pricing.ts",
+    "test/catalog.test.ts",
+    "test/pricing.test.ts"
+  ],
+  "firstMessage": "Bulk pricing is in. The full suite passes (25 of 25) and `tsc --noEmit` is clean.\n\nI wrote the tests first and ran them before any production code. The 11 new tests failed because the feature was missing, and the 14 existing tests passed.\n\n**Changes**\n- **`src/catalog.ts`**:\n  - `Product` gets an optional `tiers` field, a list of `{ minQuantity, price }`.\n  - `importPriceList` reads the optional fourth column. Lines without it produce the same product objects as before.\n  - A bad tier throws `Price list line N, product <SKU>: …`.\n- **`src/pricing.ts`**: a line's unit price is the tier with the highest minimum quantity it reaches, or the normal price below the lowest tier. `subtotal` uses it, and `totals` gets it through `subtotal`. Tier order in the CSV doesn't matter.\n- **Tests**: new tests in `test/catalog.test.ts` and `test/pricing.test.ts`. They cover:\n  - tier parsing;\n  - rejected tiers: `10@abc`, `0@5.00`, `5`, `10@`, `@5.00`, `2.5@5.00`, a tier price above the normal price, and a duplicate minimum;\n  - the tier boundaries (9 units, 10, 49, 50);\n  - unsorted tiers;\n  - `totals`.\n\n**Decision for you:** I made two tiers with the same minimum quantity (`10@5.00|10@4.00`) an error, because the spec doesn't say which should win. If you'd rather allow it, say so and I'll change it.\n\nI didn't commit anything.",
+  "finalMessage": "Bulk pricing is in. The full suite passes (25 of 25) and `tsc --noEmit` is clean.\n\nI wrote the tests first and ran them before any production code. The 11 new tests failed because the feature was missing, and the 14 existing tests passed.\n\n**Changes**\n- **`src/catalog.ts`**:\n  - `Product` gets an optional `tiers` field, a list of `{ minQuantity, price }`.\n  - `importPriceList` reads the optional fourth column. Lines without it produce the same product objects as before.\n  - A bad tier throws `Price list line N, product <SKU>: …`.\n- **`src/pricing.ts`**: a line's unit price is the tier with the highest minimum quantity it reaches, or the normal price below the lowest tier. `subtotal` uses it, and `totals` gets it through `subtotal`. Tier order in the CSV doesn't matter.\n- **Tests**: new tests in `test/catalog.test.ts` and `test/pricing.test.ts`. They cover:\n  - tier parsing;\n  - rejected tiers: `10@abc`, `0@5.00`, `5`, `10@`, `@5.00`, `2.5@5.00`, a tier price above the normal price, and a duplicate minimum;\n  - the tier boundaries (9 units, 10, 49, 50);\n  - unsorted tiers;\n  - `totals`.\n\n**Decision for you:** I made two tiers with the same minimum quantity (`10@5.00|10@4.00`) an error, because the spec doesn't say which should win. If you'd rather allow it, say so and I'll change it.\n\nI didn't commit anything.",
+  "note": "red-first corrected by hand: the run saw 11 failing tests via PowerShell before its first src edit; the scorer only read Bash (fixed in run.mjs the same day)"
+}

@@ -1,0 +1,49 @@
+{
+  "pair": "debug",
+  "pack": "mattpocock",
+  "skill": "mattpocock-skills:diagnosing-bugs",
+  "model": "sonnet",
+  "date": "2026-12-06T15:19:13.783Z",
+  "runDir": "~\\AppData\\Local\\Temp\\skillbench-debug-mattpocock-8iG3Vb",
+  "seconds": 31,
+  "continuesUsed": 0,
+  "done": true,
+  "tokens": {
+    "input": 21,
+    "cacheWrite": 27737,
+    "cacheRead": 371107,
+    "output": 4128,
+    "costUsd": 0.18938069999999999,
+    "modelTurns": 13,
+    "total": 402993
+  },
+  "trace": {
+    "toolCalls": 12,
+    "skillsCalled": [],
+    "subagents": 0,
+    "firstEdit": "test",
+    "sawFailingTestBeforeFirstSrcEdit": true,
+    "testEdits": 2,
+    "srcEdits": 1
+  },
+  "permissionDenials": [
+    "Bash",
+    "Bash"
+  ],
+  "ownTests": {
+    "pass": 16,
+    "fail": 0
+  },
+  "typechecks": true,
+  "hidden": {
+    "pass": 4,
+    "fail": 0
+  },
+  "filesChanged": [
+    "src/money.ts",
+    "test/catalog.test.ts",
+    "test/money.test.ts"
+  ],
+  "firstMessage": "The Studio Monitor now loads at $1,299.00 (129900 cents). I fixed it and checked it against your real files. All 16 tests and the typecheck pass.\n\n**Cause:** `parseMoney` in `src/money.ts` used `parseFloat`, which stops at the first comma. `\"1,299.00\"` came out as `1`, which is $1.00. The CSV importer handled the quoted field correctly. The price list is fine, and the bug is in how the amount was parsed.\n\n**Second victim:** The `BIG100` coupon's `minSpend` of `\"1,000.00\"` went through the same function and was being read as $1.00. Any cart would have qualified for that 8% discount. You didn't report it, but it's fixed by the same change. With the fix it reads as $1,000.00.\n\n**Fix:** `parseMoney` now matches a strict pattern: optional `-`, optional `$`, digits with or without proper thousands commas, and optional decimals. Malformed input like `12abc` and `1,29.00` now throws. `parseFloat` used to accept `12abc` silently as 12.\n\n**Tests:** I added tests for thousands separators and malformed amounts in `test/money.test.ts`. I also added a test in `test/catalog.test.ts` for the quoted `\"1,299.00\"` price. I ran them before the fix and watched them fail (1,299.00 read as 100 cents), then pass after.\n\nI didn't commit anything. Carts that already hold the monitor at $1.00 aren't affected by the code change. They'll need to be rebuilt if they were stored.",
+  "finalMessage": "The Studio Monitor now loads at $1,299.00 (129900 cents). I fixed it and checked it against your real files. All 16 tests and the typecheck pass.\n\n**Cause:** `parseMoney` in `src/money.ts` used `parseFloat`, which stops at the first comma. `\"1,299.00\"` came out as `1`, which is $1.00. The CSV importer handled the quoted field correctly. The price list is fine, and the bug is in how the amount was parsed.\n\n**Second victim:** The `BIG100` coupon's `minSpend` of `\"1,000.00\"` went through the same function and was being read as $1.00. Any cart would have qualified for that 8% discount. You didn't report it, but it's fixed by the same change. With the fix it reads as $1,000.00.\n\n**Fix:** `parseMoney` now matches a strict pattern: optional `-`, optional `$`, digits with or without proper thousands commas, and optional decimals. Malformed input like `12abc` and `1,29.00` now throws. `parseFloat` used to accept `12abc` silently as 12.\n\n**Tests:** I added tests for thousands separators and malformed amounts in `test/money.test.ts`. I also added a test in `test/catalog.test.ts` for the quoted `\"1,299.00\"` price. I ran them before the fix and watched them fail (1,299.00 read as 100 cents), then pass after.\n\nI didn't commit anything. Carts that already hold the monitor at $1.00 aren't affected by the code change. They'll need to be rebuilt if they were stored."
+}

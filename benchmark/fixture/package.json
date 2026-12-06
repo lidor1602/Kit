@@ -1,0 +1,15 @@
+{
+  "name": "tiny-shop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A small shopping-cart library: price lists, carts, coupons and totals. Money is integer cents.",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  }
+}

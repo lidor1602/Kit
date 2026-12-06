@@ -1,0 +1,31 @@
+{
+  "superpowers": {
+    "plugin": "superpowers@claude-plugins-official",
+    "skills": {
+      "brainstorm": "superpowers:brainstorming",
+      "planning": "superpowers:writing-plans",
+      "tdd": "superpowers:test-driven-development",
+      "debug": "superpowers:systematic-debugging"
+    }
+  },
+  "mattpocock": {
+    "plugin": "mattpocock-skills@mattpocock",
+    "skills": {
+      "brainstorm": "mattpocock-skills:grill-me",
+      "planning": "mattpocock-skills:to-tickets",
+      "tdd": "mattpocock-skills:tdd",
+      "debug": "mattpocock-skills:diagnosing-bugs"
+    },
+    "setup": {
+      "why": "What /setup-matt-pocock-skills writes for a local-markdown tracker, single-context domain docs and default triage labels.",
+      "copyFromPlugin": {
+        "docs/agents/issue-tracker.md": "skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md",
+        "docs/agents/triage-labels.md": "skills/engineering/setup-matt-pocock-skills/triage-labels.md",
+        "docs/agents/domain.md": "skills/engineering/setup-matt-pocock-skills/domain.md"
+      },
+      "files": {
+        "CLAUDE.md": "## Agent skills\n\n### Issue tracker\n\nIssues live as markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.\n\n### Triage labels\n\nThe five default labels. See `docs/agents/triage-labels.md`.\n\n### Domain docs\n\nSingle-context. See `docs/agents/domain.md`.\n"
+      }
+    }
+  }
+}
