@@ -1,0 +1,136 @@
+{
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true,
+    "kit@lidor-skills": true,
+    "ponytail@ponytail": true,
+    "mattpocock-skills@mattpocock": true
+  },
+  "extraKnownMarketplaces": {
+    "lidor-skills": {
+      "source": {
+        "source": "github",
+        "repo": "lidor1602/Kit"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "mattpocock": {
+      "source": {
+        "source": "github",
+        "repo": "mattpocock/skills"
+      }
+    }
+  },
+  "skillOverrides": {
+    "anthropic-skills:built-in-browser": "off",
+    "anthropic-skills:chrome-browser": "off",
+    "anthropic-skills:computer-use": "off",
+    "anthropic-skills:google-workspace": "off",
+    "anthropic-skills:docs": "off",
+    "anthropic-skills:deep-research": "off",
+    "anthropic-skills:skill-creator": "off",
+    "hallmark": "name-only",
+    "unslop": "name-only"
+  },
+  "permissions": {
+    "deny": [
+      "Skill(superpowers:systematic-debugging)",
+      "Skill(superpowers:requesting-code-review)",
+      "Skill(superpowers:writing-skills)",
+      "Skill(mattpocock-skills:tdd)",
+      "Skill(mattpocock-skills:to-spec)",
+      "Skill(mattpocock-skills:implement)",
+      "Skill(mattpocock-skills:implement-spec)"
+    ]
+  },
+  "hooks": {
+    "PreCompact": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<HOME>/.claude/scripts/hooks/pre-compact.js\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<HOME>/.claude/scripts/hooks/session-start.js\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"<HOME>/.claude/hooks/usage_alert.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<HOME>/.claude/scripts/hooks/post-edit-format.js\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<HOME>/.claude/scripts/hooks/post-edit-typecheck.js\""
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<HOME>/.claude/scripts/hooks/session-end.js\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"<HOME>/.claude/hooks/usage_alert.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{let c='';try{c=(JSON.parse(d).tool_input||{}).command||''}catch{}if(/\\bgit\\b[^|;&]*\\s--no-verify\\b/.test(c)||/\\bgit\\s+commit\\b[^|;&]*\\s-[a-zA-Z]*n[a-zA-Z]*(\\s|$)/.test(c)){console.error('[Hook] BLOCKED: --no-verify skips git hooks. Fix what the hook reports instead.');process.exit(2)}})\""
+          }
+        ]
+      }
+    ]
+  }
+}

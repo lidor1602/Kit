@@ -144,6 +144,18 @@ Design specs:
 - `docs/specs/2026-05-24-kit-v3-design.md` (current)
 - `docs/specs/2026-05-23-arsenal-design.md` (v2, historical — the project was called "arsenal" at the time)
 
+## The global setup (`setup/`)
+
+Copies of the parts of the setup that aren't plugins: three personal skills (napkin, Hallmark, Unslop), four
+reviewer agents, the hook scripts, the global rules and a settings fragment. `setup/README.md` says where
+each goes and how to restore them on a fresh machine.
+
 ## License
 
-MIT.
+MIT, see `LICENSE` (Copyright (c) 2026 Lidor Jacobshtamm).
+
+Third-party files keep their own license next to them, and `setup/README.md` lists them:
+- `setup/skills/napkin/`: MIT, blader.
+- `setup/skills/hallmark/`: MIT, Hallmark contributors.
+- `setup/skills/unslop/`: CC BY 4.0, Damir Sokolovsky (https://github.com/heydamir/unslop), unmodified.
+- `setup/agents/`, `setup/scripts/`, `setup/rules/`: MIT, Affaan Mustafa (everything-claude-code). The rules are modified.

@@ -1,0 +1,4 @@
+Source: https://github.com/blader/napkin
+Commit: 27fa60a895de4383b26a539136bc983155cb979c (2026-02-20, v6.0.0)
+License: MIT, see LICENSE
+Copied unmodified on 2026-12-07.

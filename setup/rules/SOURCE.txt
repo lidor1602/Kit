@@ -1,0 +1,8 @@
+# Rules derived from everything-claude-code
+
+- Origin: the rules of https://github.com/affaan-m/everything-claude-code. The upstream commit was not recorded.
+- License: MIT, Copyright (c) 2026 Affaan Mustafa (see LICENSE-everything-claude-code). Attribution required.
+- Modified: rewritten on 2026-09-20 to fit ponytail and edited since (skill routing, the grilling and
+  design-skill rules; "See skill:" lines that named removed skills were remapped or removed on 2026-12-07).
+- common/ui-design.md is original work, under Kit's own license.
+- common/performance.md: one line naming a private project is shortened in this copy.

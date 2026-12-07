@@ -29,6 +29,9 @@ The authoritative kit is always `~/.claude/kit.md`.
 5. `## 🔌 MCPs` — to merge into `~/.claude/settings.json.mcpServers`
 6. `## 📚 References` — non-installable resources (curated lists, design docs). Recorded into trail like cheat-sheet, never auto-installed.
 
+Optional seventh section: `## 🧭 Per-project steps` — commands the user types once per repo
+(user-only skills). Printed in Step 8, never run. Skip it if absent.
+
 ---
 
 ## Step 1 — Locate Kit
@@ -79,6 +82,10 @@ Columns: `Name | Source | Tags | Why`
 - These are NOT installed. They are recorded into the project trail
   as "reference resources available for this stack" so future sessions know
   they exist and what they're for. Treat exactly like the Skills cheat-sheet.
+
+### Per-project steps table (optional)
+Columns: `Name | Command | Tags | Why`
+- `Command` is what the user types (a slash command). Never run it yourself.
 
 Skip rows with empty `Name`. Trim whitespace from every cell.
 
@@ -299,6 +306,12 @@ Final compact summary to the user:
    Hooks:    N installed, M already present
    MCPs:     N installed, M already present
    Trail:    .claude/KIT_INSTALLED.md
+```
+
+Then, for each matched Per-project steps row, print one line for the user to act on:
+
+```
+→ Type in this repo once: <Command>   (<Why>)
 ```
 
 ---

@@ -1,0 +1,8 @@
+# Hook scripts copied from everything-claude-code
+
+- hooks/session-start.js, session-end.js, pre-compact.js, post-edit-format.js, post-edit-typecheck.js
+- lib/utils.js, project-detect.js, resolve-formatter.js, package-manager.js, session-aliases.js
+- Source: https://github.com/affaan-m/everything-claude-code (plugin v1.9.0)
+- Commit: df4f2df297847687bd8835c440803de36966b2c9
+- License: MIT, Copyright (c) 2026 Affaan Mustafa (see LICENSE-everything-claude-code). Attribution required.
+- Copied unmodified.

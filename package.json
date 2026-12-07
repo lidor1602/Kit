@@ -1,6 +1,7 @@
 {
   "name": "kit",
   "version": "3.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Personal Claude Code project bootstrapper plugin",
   "scripts": {
