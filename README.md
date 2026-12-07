@@ -113,9 +113,31 @@ row in `kit.md`. The kit is YOUR loadout — keep it sharp.
 If a project has no `KIT_INSTALLED.md`, the plugin's SessionStart hook
 injects a reminder so you don't forget to run `/kit` on first contact.
 If your `kit.md` is newer than the project's trail, it nudges you to
-re-load. Each nudge fires **once** per project per `kit.md` change
+re-load. If the project's stack no longer matches the trail's newest
+`Stack detected:` line (say it gained Python or dropped Vite), it says what
+changed (`+python, -vite`) and asks for `/kit` again. Each nudge fires **once**
+per project per `kit.md` change and per stack
 (flag: `~/.claude/kit-nudged/<project-hash>`, never inside your repo), so a project you deliberately
-skip doesn't nag every session. Honours `CLAUDE_CONFIG_DIR`.
+skip doesn't nag every session. It stays silent in a folder that holds several
+repos. Honours `CLAUDE_CONFIG_DIR`.
+
+## Stack detection
+
+`scripts/detect.js` is the one place that turns marker files into tags. `/kit`
+and the SessionStart hook both run it, so they can't disagree.
+
+```bash
+node scripts/detect.js [dir]   # {"tags":["javascript","react","typescript","vite"]}
+                               # {"multiRepo":["active/kit","active/shakran", ...]}
+```
+
+It reads the folder's root and every npm workspace (`package.json` →
+`workspaces`, plain folders or `folder/*`, never outside the root). A folder that
+isn't inside a git repo, has no marker files of its own, and holds two or more
+repos (up to two levels down) is reported as
+`multiRepo`; `/kit` then changes nothing and tells you which project folder to
+start Claude Code in. Claude Code reads `.claude/settings.json` only from the
+folder it starts in, so a loadout written above the repos would never reach them.
 
 ## `/kit-doctor`
 
@@ -131,10 +153,12 @@ it against `known_marketplaces.json` / `installed_plugins.json` offline:
 ## Tests
 
 `npm test` — Node's built-in runner, zero dependencies. Covers the
-SessionStart hook end-to-end (spawned against throwaway config dirs) and
-the doctor's every verdict.
+SessionStart hook end-to-end (spawned against throwaway config dirs), the
+stack detection against throwaway folders, and the doctor's every verdict.
 
 ## Project status
+
+v3.3.0 — Shared stack detection (`scripts/detect.js`, reads npm workspaces), `/kit` refuses a folder of repos, and a once-only nudge when a project's stack drifts from its trail.
 
 v3.1.0 — `/kit-doctor` consistency check, once-only session nudge, `CLAUDE_CONFIG_DIR` support, test suite + CI. Patterns borrowed from [ponytail](https://github.com/DietrichGebert/ponytail)'s drift guards.
 
@@ -142,6 +166,7 @@ v3.0.0 — Plugins/Skills split + `/kit-add` 2-stage vetting + rename from "arse
 
 Design specs:
 - `docs/specs/2026-05-24-kit-v3-design.md` (current)
+- `docs/specs/2026-12-08-kit-pods-design.md` (pods: per-project stack loadouts, deferred)
 - `docs/specs/2026-05-23-arsenal-design.md` (v2, historical — the project was called "arsenal" at the time)
 
 ## The global setup (`setup/`)

@@ -101,41 +101,30 @@ project. Treat these tags as "skipped by default, includable via /kit pick":
 
 ## Step 3 — Detect Stack
 
-Read these files from the project root (skip absent):
-- `package.json`, `tsconfig.json`, `next.config.js`, `next.config.ts`
-- `vite.config.ts`, `vite.config.js`, `tailwind.config.js`, `tailwind.config.ts`
-- `requirements.txt`, `pyproject.toml`, `manage.py`
-- `Cargo.toml`, `go.mod`, `pom.xml`, `build.gradle`, `build.gradle.kts`
-- `pubspec.yaml`, `Package.swift`
-- `docker-compose.yml`, `docker-compose.yaml`
-- `prisma/schema.prisma`
+Run the detection script on the folder Claude Code started in (the primary
+working directory). It sits two folders above this skill's base directory:
 
-Also check directories: `src/components/`, `src/pages/`, `src/app/`
+```
+node "<this skill's base directory>/../../scripts/detect.js" "<primary working directory>"
+```
 
-Build the **detected tags** set using this mapping:
+Never detect by hand: the SessionStart hook runs the same script and compares
+its tags with the trail, so a hand-made list causes false "stack changed" nudges.
+The script reads marker files at the root and in every npm workspace
+(`package.json` → `workspaces`) and prints one line of JSON.
 
-| Trigger | Tag(s) added |
-|---|---|
-| `package.json` exists | `javascript` |
-| `tsconfig.json` exists | `typescript` |
-| `package.json` mentions `"react"` | `react` |
-| `package.json` mentions `"vue"` | `vue` |
-| `package.json` mentions `"svelte"` | `svelte` |
-| `next.config.*` | `next`, `react` |
-| `vite.config.*` | `vite` |
-| `tailwind.config.*` | `tailwind` |
-| `requirements.txt` OR `pyproject.toml` | `python` |
-| `manage.py` | `django`, `python` |
-| `Cargo.toml` | `rust` |
-| `go.mod` | `go` |
-| `pom.xml` OR `build.gradle` (no Android) | `java` |
-| `build.gradle.kts` + `com.android.application` plugin | `kotlin`, `android` |
-| `pubspec.yaml` | `flutter`, `dart` |
-| `Package.swift` | `swift` |
-| `docker-compose.*` | `docker` |
-| `prisma/schema.prisma` | `prisma`, `postgres` |
+**`{"multiRepo": [...]}`**: this folder isn't a project; it holds several repos.
+Claude Code reads `.claude/settings.json` only from the folder it starts in, so
+nothing written here would reach them. Change nothing, print this and exit:
 
-Always add the implicit tag `always`.
+```
+This folder holds several repos, so /kit won't load a stack here:
+  <each path from the list>
+Start Claude Code inside one of them (e.g. cd <folder>/<first path>) and run /kit there.
+```
+
+**`{"tags": [...]}`**: these are the **detected tags**. Add the implicit tag
+`always`.
 
 ---
 
@@ -259,7 +248,7 @@ Write `<project>/.claude/KIT_INSTALLED.md`:
 
 Installed via /kit from ~/.claude/kit.md
 
-Stack detected: <comma-separated tags>
+Stack detected: <the tags exactly as detect.js printed them, comma-separated; nothing after the colon if it printed none>
 
 ## 🧱 Plugins installed this run
 - <name>@<marketplace-id> — <why>
@@ -292,6 +281,10 @@ Edit `~/.claude/kit.md`, re-run `/kit`.
 ```
 
 If the file already exists, prepend the new entry — never overwrite history.
+
+Keep the `Stack detected:` line on one line and exactly as shown: the SessionStart
+hook reads the first one in the file and nudges when the project's stack no longer
+matches it. Notes about the stack go on the next line, never on that one.
 
 ---
 

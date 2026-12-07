@@ -108,6 +108,71 @@ test('honours CLAUDE_CONFIG_DIR over ~/.claude', () => {
   assert.match(run(sb, { CLAUDE_CONFIG_DIR: custom }), /Kit not loaded/);
 });
 
+// Writes kit.md and a trail. The trail is newer unless staleKit, so by default
+// only the stack check can speak.
+function loaded(sb, trailText, { staleKit = false } = {}) {
+  const trail = path.join(sb.project, '.claude', 'KIT_INSTALLED.md');
+  fs.mkdirSync(path.dirname(trail), { recursive: true });
+  fs.writeFileSync(sb.kit, '# kit');
+  fs.writeFileSync(trail, trailText);
+  setMtime(trail, 1_700_000_000);
+  setMtime(sb.kit, 1_700_000_000 + (staleKit ? 86_400 : -86_400));
+}
+
+function touch(sb, names) {
+  for (const n of names) fs.writeFileSync(path.join(sb.project, n), '{}');
+}
+
+test('nudges once when the detected stack gained a tag since /kit', () => {
+  const sb = sandbox();
+  loaded(sb, '# Kit loadout\n\nStack detected: javascript\n');
+  touch(sb, ['package.json', 'tsconfig.json']);
+  const out = run(sb);
+  assert.match(out, /Stack changed/);
+  assert.match(out, /\+typescript/);
+  assert.equal(run(sb), '', 'second session must not repeat the nudge');
+});
+
+test('nudges when the detected stack lost a tag since /kit', () => {
+  const sb = sandbox();
+  loaded(sb, 'Stack detected: javascript, python\n');
+  touch(sb, ['package.json']);
+  assert.match(run(sb), /-python/);
+});
+
+test('nudges again when the stack changes a second time', () => {
+  const sb = sandbox();
+  loaded(sb, 'Stack detected: javascript\n');
+  touch(sb, ['package.json', 'tsconfig.json']);
+  run(sb);
+  touch(sb, ['go.mod']);
+  assert.match(run(sb), /\+go/);
+});
+
+test('silent when the detected stack matches the newest trail entry', () => {
+  const sb = sandbox();
+  loaded(sb, '# Kit loadout — new\n\nStack detected: typescript, javascript\n\n# Kit loadout — old\n\nStack detected: javascript\n');
+  touch(sb, ['package.json', 'tsconfig.json']);
+  assert.equal(run(sb), '');
+});
+
+test('reports a stale kit and a changed stack in one nudge', () => {
+  const sb = sandbox();
+  loaded(sb, 'Stack detected: javascript\n', { staleKit: true });
+  touch(sb, ['package.json', 'tsconfig.json']);
+  const out = run(sb);
+  assert.match(out, /Kit updated since last load/);
+  assert.match(out, /\+typescript/);
+});
+
+test('silent in a folder that holds several repos', () => {
+  const sb = sandbox();
+  fs.writeFileSync(sb.kit, '# kit');
+  fs.mkdirSync(path.join(sb.project, 'a', '.git'), { recursive: true });
+  fs.mkdirSync(path.join(sb.project, 'b', '.git'), { recursive: true });
+  assert.equal(run(sb), '');
+});
+
 test('emits the SessionStart hookSpecificOutput envelope', () => {
   const sb = sandbox();
   fs.writeFileSync(sb.kit, '# kit');

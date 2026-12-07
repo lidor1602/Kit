@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // SessionStart hook for kit plugin.
-// Checks whether the current project has loaded the user's kit,
-// and whether the kit has changed since last load.
+// Checks whether the current project has loaded the user's kit, whether the
+// kit has changed since last load, and whether the project's detected stack
+// still matches the one recorded in its trail. Silent in a folder that holds
+// several repos (/kit refuses to run there).
 // Emits a system-reminder via Claude Code's hook output protocol.
 //
-// Each nudge fires once per (project, state, kit.md mtime): a flag file under
+// Each nudge fires once per (project, state, kit.md mtime, stack): a flag file under
 // <claudeDir>/kit-nudged/<project-hash> records what was last nudged for, so a
 // project you deliberately never /kit doesn't nag every session. The flag is
 // cleared whenever the project is found up to date, so a trail that later goes
@@ -17,6 +19,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { detectTags, isMultiRepo } = require('../scripts/detect.js');
 
 function safeStat(p) {
   try { return fs.statSync(p); } catch (_) { return null; }
@@ -61,6 +64,26 @@ function projectHash(projectDir) {
   return crypto.createHash('sha1').update(key).digest('hex').slice(0, 12);
 }
 
+// The trail is newest-first (/kit prepends), so the first "Stack detected:" line
+// is the stack of the last run. Returns null when the trail has no such line.
+function recordedStack(trailText) {
+  const m = /^Stack detected:[ \t]*(.*)$/m.exec(trailText || '');
+  if (!m) return null;
+  return m[1].split(',').map((t) => t.trim()).filter((t) => t && t !== 'always');
+}
+
+function stackDrift(recorded, detected) {
+  const added = detected.filter((t) => !recorded.includes(t)).map((t) => `+${t}`);
+  const removed = recorded.filter((t) => !detected.includes(t)).map((t) => `-${t}`);
+  const changes = [...added, ...removed];
+  if (!changes.length) return null;
+  return [
+    `🔀 **Stack changed since the last /kit on this project: ${changes.join(', ')}.**`,
+    '',
+    'Run `/kit` to load what matches the stack it has now.',
+  ].join('\n');
+}
+
 function main() {
   const claudeDir = getClaudeDir();
   const kitPath = path.join(claudeDir, 'kit.md');
@@ -75,6 +98,11 @@ function main() {
   }
   const kitMtime = String(kitStat.mtimeMs);
 
+  if (isMultiRepo(projectDir)) {
+    // A folder of repos, not a project: /kit refuses to run here, so don't ask for it.
+    process.exit(0);
+  }
+
   const installedStat = safeStat(installedMarker);
 
   if (!installedStat) {
@@ -87,17 +115,30 @@ function main() {
     process.exit(0);
   }
 
+  const nudges = []; // [flag key, message]
+
   if (kitStat.mtimeMs > installedStat.mtimeMs) {
     const ageDays = Math.floor(
       (kitStat.mtimeMs - installedStat.mtimeMs) / (1000 * 60 * 60 * 24)
     );
     const ageNote = ageDays > 0 ? ` (${ageDays}d newer)` : '';
-    nudgeOnce(flagPath, `stale:${kitMtime}`, [
+    nudges.push([`stale:${kitMtime}`, [
       `💡 **Kit updated since last load on this project${ageNote}.**`,
       '',
       `Your \`~/.claude/kit.md\` has changed. Run \`/kit\` to install any new items.`,
       `(Re-running is idempotent — already-installed items are skipped.)`,
-    ].join('\n'));
+    ].join('\n')]);
+  }
+
+  const recorded = recordedStack(safeRead(installedMarker));
+  if (recorded) {
+    const tags = detectTags(projectDir);
+    const drift = stackDrift(recorded, tags);
+    if (drift) nudges.push([`drift:${tags.join(',')}`, drift]);
+  }
+
+  if (nudges.length) {
+    nudgeOnce(flagPath, nudges.map((n) => n[0]).join('|'), nudges.map((n) => n[1]).join('\n\n'));
     process.exit(0);
   }
 
