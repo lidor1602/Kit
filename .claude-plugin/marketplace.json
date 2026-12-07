@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "kit",
-      "version": "3.1.0",
+      "version": "3.2.0",
       "source": "./",
       "description": "Personal project bootstrapper — install your curated Plugins/Hooks/MCPs per project from one kit.md file. Includes /kit-add with 2-stage security + duplicate vetting for GitHub-sourced additions."
     }
