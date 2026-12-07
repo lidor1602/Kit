@@ -86,7 +86,7 @@ Two gates run in order before any row is appended:
 ~/.claude/kit.md                     ← YOUR file (5 sections)
 ~/.claude/kit-overrides.log          ← audit log of any /kit-add overrides
 
-G:\Claude\active\kit\
+kit/
   ├── .claude-plugin/
   │   ├── plugin.json                (skills: [kit, kit-add])
   │   └── marketplace.json           (v3.0.0)
@@ -134,7 +134,7 @@ G:\Claude\active\kit\
 
 ## Success criteria
 
-- `/kit` on financewhere correctly installs `superpowers`,
+- `/kit` on a React+Vite+TypeScript project correctly installs `superpowers`,
   `everything-claude-code`, `claude-mem` (one install each, not 80) and writes
   a preferred-skills trail for the React+Vite+TS stack
 - `/kit-add anthropics/some-new-skill` auto-passes Stage 1 (trusted),

@@ -116,7 +116,7 @@ My curated Claude Code loadout. Edit freely.
 
 ```
 ╔═══════════════════════════════════════════════════════════╗
-║  🔫 ARSENAL → financewhere                                 ║
+║  🔫 ARSENAL → my-app                                       ║
 ║  Detected: React + Vite + TypeScript                       ║
 ╚═══════════════════════════════════════════════════════════╝
 
@@ -200,7 +200,7 @@ To update: edit ~/.claude/arsenal.md, re-run /load-arsenal.
 
 ## Success Criteria
 
-- `/load-arsenal` works end-to-end on financewhere (React+Vite+TypeScript): detects stack, matches arsenal entries, installs cleanly, writes trail file
+- `/load-arsenal` works end-to-end on a React+Vite+TypeScript project: detects stack, matches arsenal entries, installs cleanly, writes trail file
 - Re-running `/load-arsenal` on same project is a no-op (idempotent)
 - Adding a row to `arsenal.md` and re-running installs only the new item
 - No `arsenal.md` present → runner prints "create one at `~/.claude/arsenal.md` (template at `templates/arsenal.md`)" and exits
