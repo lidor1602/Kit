@@ -7,7 +7,7 @@
 import { execSync, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -19,6 +19,12 @@ const PAIRS = {
   planning: { continues: 1, done: 'new-markdown' },
   tdd: { continues: 2, done: 'hidden-tests' },
   debug: { continues: 2, done: 'hidden-tests' },
+  // The design pairs bring their own fixture (pairs/<pair>/fixture); shoot.mjs takes the screenshots afterwards.
+  'design-dashboard': { continues: 2, done: 'changed-markup' },
+  'design-form': { continues: 2, done: 'changed-markup' },
+  'design-landing': { continues: 2, done: 'changed-markup' },
+  // Report only, on the landing page: is the audit useful on its own?
+  'hallmark-audit': { continues: 0, done: 'first-message', fixture: 'design-landing' },
 };
 const CONTINUE =
   "I'm away from the keyboard. Go with your own recommendations and finish the task without asking me anything else.";
@@ -27,6 +33,11 @@ const SHELL_ALLOWED = ['npm', 'npx', 'node', 'git', 'ls', 'mkdir'];
 const ALLOWED_TOOLS = ['Skill', 'Agent', 'Task', 'TodoWrite', ...['Bash', 'PowerShell'].flatMap((t) => SHELL_ALLOWED.map((c) => `${t}(${c}:*)`))];
 const EDIT_TOOLS = ['Write', 'Edit', 'MultiEdit'];
 const CONFIG_DIR = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude');
+// A browser for every run: tools/ holds playwright-core (tools/screenshot.mjs, named in the design prompts) and
+// puppeteer-core (Hallmark's render checks find it through HALLMARK_PUPPETEER); CHROME_PATH points at Edge.
+const TOOLS = join(HERE, 'tools');
+const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const BROWSER_ENV = { HALLMARK_PUPPETEER: TOOLS, ...(!process.env.CHROME_PATH && existsSync(EDGE) ? { CHROME_PATH: EDGE } : {}) };
 
 const { values: opts } = parseArgs({
   options: {
@@ -34,8 +45,9 @@ const { values: opts } = parseArgs({
     packs: { type: 'string', default: Object.keys(PACKS).join(',') },
     model: { type: 'string', default: 'sonnet' },
     concurrency: { type: 'string', default: '2' },
-    out: { type: 'string', default: join(HERE, 'results', new Date().toISOString().slice(0, 10)) },
+    out: { type: 'string', default: join(HERE, 'results', new Date().toLocaleDateString('sv')) },
     selfcheck: { type: 'boolean', default: false },
+    summary: { type: 'boolean', default: false }, // only rewrite --out's summary.md from its run records
   },
 });
 
@@ -62,6 +74,10 @@ function installedPlugins() {
   return Object.fromEntries(Object.entries(plugins).map(([id, entries]) => [id, entries[0]]));
 }
 
+const isNodeProject = (dir) => existsSync(join(dir, 'package.json'));
+// "design-form" falls back to the pack's "design" skill, so one entry covers every design pair.
+const skillFor = (pack, pair) => PACKS[pack].skills[pair] ?? PACKS[pack].skills[pair.split('-')[0]];
+
 function copyTree(from, to) {
   if (existsSync(from)) cpSync(from, to, { recursive: true, filter: (path) => !/node_modules/.test(path) });
 }
@@ -75,16 +91,22 @@ function writeInto(dir, relPath, write) {
 function prepare(pair, pack, { solved = false } = {}) {
   // Long path: Claude Code refuses every tool call in an 8.3 short path (C:\Users\ABCDEF~1\...) as "suspicious".
   const dir = realpathSync.native(mkdtempSync(join(tmpdir(), `skillbench-${pair}-${pack ?? 'none'}-`)));
-  copyTree(join(HERE, 'fixture'), dir);
+  const ownFixture = join(HERE, 'pairs', PAIRS[pair]?.fixture ?? pair, 'fixture');
+  copyTree(existsSync(ownFixture) ? ownFixture : join(HERE, 'fixture'), dir);
   copyTree(join(HERE, 'pairs', pair, solved ? 'reference' : 'overlay'), dir);
+  // A skillDir pack is a skill folder, not a plugin: it goes in as a project skill, so every plugin stays off.
+  const skillDir = pack ? PACKS[pack].skillDir : undefined;
+  if (skillDir) copyTree(join(CONFIG_DIR, skillDir), join(dir, '.claude', 'skills', basename(skillDir)));
   const setup = pack ? PACKS[pack].setup : undefined;
   if (setup) {
     const root = installedPlugins()[PACKS[pack].plugin].installPath;
     for (const [to, from] of Object.entries(setup.copyFromPlugin ?? {})) writeInto(dir, to, (p) => cpSync(join(root, from), p));
     for (const [to, text] of Object.entries(setup.files ?? {})) writeInto(dir, to, (p) => writeFileSync(p, text));
   }
-  const install = sh('npm install --no-audit --no-fund --silent', dir);
-  if (install.code) throw new Error(`npm install failed in ${dir}:\n${install.out}`);
+  if (isNodeProject(dir)) {
+    const install = sh('npm install --no-audit --no-fund --silent', dir);
+    if (install.code) throw new Error(`npm install failed in ${dir}:\n${install.out}`);
+  }
   sh('git init -q && git add -A && git -c user.name=bench -c user.email=bench@localhost commit -qm baseline', dir);
   return dir;
 }
@@ -115,12 +137,13 @@ function isDone(pair, dir) {
   const rule = PAIRS[pair].done;
   if (rule === 'first-message') return true;
   if (rule === 'new-markdown') return sh('git status --porcelain -uall', dir).out.split('\n').some((l) => /\.md"?$/.test(l.trim()));
+  if (rule === 'changed-markup') return sh('git status --porcelain -uall', dir).out.split('\n').some((l) => /\.(html|css)"?$/.test(l.trim()));
   return passed(hiddenTests(dir, pair));
 }
 
 function runTurn(bin, dir, args, input, log) {
   return new Promise((resolve) => {
-    const child = spawn(bin, args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(bin, args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, ...BROWSER_ENV } });
     const events = [];
     let buffer = '';
     let stderr = '';
@@ -202,12 +225,12 @@ async function runOne(bin, pair, pack, outDir) {
   writeFileSync(settings, JSON.stringify({ enabledPlugins: enabled }));
   const log = join(outDir, 'raw', `${name}.jsonl`);
   rmSync(log, { force: true });
-  const skill = PACKS[pack].skills[pair];
+  const skill = skillFor(pack, pair);
   const base = ['-p', '--model', opts.model, '--output-format', 'stream-json', '--verbose', '--setting-sources', 'project,local',
     '--settings', settings, '--strict-mcp-config', '--permission-mode', 'acceptEdits'];
   const results = [];
   const events = [];
-  let input = readFileSync(join(HERE, 'pairs', pair, 'prompt.md'), 'utf8').replaceAll('{{SKILL}}', `/${skill}`);
+  let input = readFileSync(join(HERE, 'pairs', pair, 'prompt.md'), 'utf8').replaceAll('{{SKILL}}', `/${skill}`).replaceAll('{{TOOLS}}', TOOLS.replaceAll('\\', '/'));
   let seconds = 0;
   for (let turn = 0; turn <= PAIRS[pair].continues; turn++) {
     const started = Date.now();
@@ -227,7 +250,8 @@ async function runOne(bin, pair, pack, outDir) {
     tokens: tokensOf(results), trace: toolTrace(events),
     // Any denial means the harness, not the skill, may have stopped the run: check before judging it.
     permissionDenials: results.flatMap((r) => r.permission_denials ?? []).map((d) => d.tool_name),
-    ownTests: ownTests(dir), typechecks: typechecks(dir), hidden: hiddenTests(dir, pair),
+    ownTests: isNodeProject(dir) ? ownTests(dir) : null, typechecks: isNodeProject(dir) ? typechecks(dir) : null,
+    hidden: hiddenTests(dir, pair),
   };
   sh('git add -A', dir);
   writeFileSync(join(outDir, 'raw', `${name}.diff`), sh('git diff --cached HEAD', dir).out);
@@ -250,7 +274,7 @@ function writeSummary(outDir) {
         continue;
       }
       const tests = (c) => (c ? `${c.pass}/${c.pass + c.fail}` : '–');
-      out.push(`| ${r.pack} | ${r.done ? 'yes' : 'no'} | ${Math.floor(r.seconds / 60)}m${r.seconds % 60}s | ${(r.tokens.total / 1000).toFixed(0)}k (${(r.tokens.output / 1000).toFixed(1)}k) | ${r.tokens.costUsd.toFixed(2)} | ${r.continuesUsed} | ${tests(r.hidden)} | ${tests(r.ownTests)} | ${r.typechecks ? 'ok' : 'errors'} | ${r.trace.firstEdit} | ${r.trace.sawFailingTestBeforeFirstSrcEdit ? 'yes' : 'no'} | ${r.filesChanged.length} | ${r.permissionDenials?.length ?? '?'} |`);
+      out.push(`| ${r.pack} | ${r.done ? 'yes' : 'no'} | ${Math.floor(r.seconds / 60)}m${r.seconds % 60}s | ${(r.tokens.total / 1000).toFixed(0)}k (${(r.tokens.output / 1000).toFixed(1)}k) | ${r.tokens.costUsd.toFixed(2)} | ${r.continuesUsed} | ${tests(r.hidden)} | ${tests(r.ownTests)} | ${r.typechecks == null ? '–' : r.typechecks ? 'ok' : 'errors'} | ${r.trace.firstEdit} | ${r.trace.sawFailingTestBeforeFirstSrcEdit ? 'yes' : 'no'} | ${r.filesChanged.length} | ${r.permissionDenials?.length ?? '?'} |`);
     }
     out.push('');
   }
@@ -288,17 +312,22 @@ async function pool(tasks, size) {
 }
 
 if (opts.selfcheck) selfcheck();
+if (opts.summary) {
+  writeSummary(opts.out);
+  process.exit(0);
+}
 
 const pairs = opts.pairs.split(',');
 const packs = opts.packs.split(',');
 const unknown = [...pairs.filter((p) => !PAIRS[p]), ...packs.filter((p) => !PACKS[p])];
 if (unknown.length) throw new Error(`Unknown pair or pack: ${unknown.join(', ')}`);
 const installed = installedPlugins();
-const missing = packs.filter((p) => !installed[PACKS[p].plugin]);
-if (missing.length) throw new Error(`Install these plugins first: ${missing.map((p) => PACKS[p].plugin).join(', ')}`);
+const missing = packs.filter((p) => (PACKS[p].skillDir ? !existsSync(join(CONFIG_DIR, PACKS[p].skillDir)) : !installed[PACKS[p].plugin]));
+if (missing.length) throw new Error(`Install these first: ${missing.map((p) => PACKS[p].skillDir ?? PACKS[p].plugin).join(', ')}`);
 const bin = claudeBin();
 mkdirSync(join(opts.out, 'raw'), { recursive: true });
-const tasks = pairs.flatMap((pair) => packs.map((pack) => async () => {
+// A pack runs only the pairs it has a skill for (the design packs have no TDD skill, and so on).
+const tasks = pairs.flatMap((pair) => packs.filter((pack) => skillFor(pack, pair)).map((pack) => async () => {
   console.log(`start ${pair}/${pack}`);
   const record = await runOne(bin, pair, pack, opts.out).catch((error) => ({ pair, pack, error: String(error.stack ?? error) }));
   writeFileSync(join(opts.out, `${pair}-${pack}.json`), JSON.stringify(record, null, 2));

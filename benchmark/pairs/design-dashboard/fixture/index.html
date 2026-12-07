@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spoke &amp; Chain Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="logo">🚲 <span class="gradient-text">Spoke &amp; Chain</span></div>
+    <nav class="nav">
+      <a href="#" class="active">Dashboard</a>
+      <a href="#">Repairs</a>
+      <a href="#">Customers</a>
+      <a href="#">Settings</a>
+    </nav>
+    <button class="btn-glow">✨ Upgrade to Pro</button>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">New ✨</span>
+      <h1 class="gradient-text">Welcome back, Dana! 👋</h1>
+      <p class="subtitle">Supercharge your workshop with real-time insights and seamless repair management.</p>
+    </section>
+
+    <section class="stats">
+      <div class="card stat">
+        <div class="stat-label">🔧 BIKES IN FOR REPAIR</div>
+        <div class="stat-value">14</div>
+        <div class="stat-trend up">↑ 12.5% vs last week</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">💰 REVENUE THIS WEEK</div>
+        <div class="stat-value">$3,240</div>
+        <div class="stat-trend up">↑ 8.2% vs last week</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">⏱️ AVG TURNAROUND</div>
+        <div class="stat-value">2.4 days</div>
+        <div class="stat-trend down">↓ 0.3 days vs last week</div>
+      </div>
+    </section>
+
+    <section class="card table-card">
+      <div class="card-header">
+        <h2>📋 Recent Repairs</h2>
+        <span class="pulse-dot"></span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Ticket</th><th>Customer</th><th>Bike</th><th>Job</th><th>Status</th><th>Due</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>#1042</td><td>Maya Levi</td><td>Trek FX 3</td><td>Brake pads, cable tune</td><td><span class="pill pill-progress">In progress</span></td><td>Dec 8</td></tr>
+          <tr><td>#1041</td><td>Omer Katz</td><td>Brompton C Line</td><td>Rear hub service</td><td><span class="pill pill-waiting">Waiting for parts</span></td><td>Dec 10</td></tr>
+          <tr><td>#1040</td><td>Noa Ben-David</td><td>Specialized Rockhopper</td><td>Fork service</td><td><span class="pill pill-ready">Ready for pickup</span></td><td>Dec 7</td></tr>
+          <tr><td>#1039</td><td>Yossi Mizrahi</td><td>Giant Escape 2</td><td>Puncture, new tube</td><td><span class="pill pill-ready">Ready for pickup</span></td><td>Dec 6</td></tr>
+          <tr><td>#1038</td><td>Tamar Shapiro</td><td>Cannondale Topstone</td><td>Full tune-up</td><td><span class="pill pill-progress">In progress</span></td><td>Dec 9</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card form-card">
+      <h2>🚀 Book a Repair</h2>
+      <p class="subtitle">Get your customer's bike back on the road in no time!</p>
+      <form action="#" method="post">
+        <div class="form-row">
+          <label for="customer">Customer name</label>
+          <input id="customer" name="customer" type="text" placeholder="Jane Doe" required>
+        </div>
+        <div class="form-row">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" placeholder="050-000-0000" required>
+        </div>
+        <div class="form-row">
+          <label for="bike">Bike</label>
+          <input id="bike" name="bike" type="text" placeholder="Brand and model">
+        </div>
+        <div class="form-row">
+          <label for="job">Job</label>
+          <select id="job" name="job">
+            <option>Tune-up</option>
+            <option>Brakes</option>
+            <option>Gears</option>
+            <option>Puncture</option>
+            <option>Wheel true</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="due">Due date</label>
+          <input id="due" name="due" type="date">
+        </div>
+        <div class="form-row">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="3" placeholder="Anything we should know?"></textarea>
+        </div>
+        <button type="submit" class="btn-glow">🚀 Create Ticket</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">Made with 💜 by the Spoke &amp; Chain team</footer>
+</body>
+</html>

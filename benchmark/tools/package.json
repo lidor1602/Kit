@@ -1,0 +1,9 @@
+{
+  "name": "benchmark-browser-tools",
+  "private": true,
+  "description": "Headless Microsoft Edge for the design pairs: screenshot.mjs for the agent, shoot.mjs for the results, and puppeteer-core for Hallmark's render checks (HALLMARK_PUPPETEER points here).",
+  "dependencies": {
+    "playwright-core": "1.63.0",
+    "puppeteer-core": "26.0.0"
+  }
+}

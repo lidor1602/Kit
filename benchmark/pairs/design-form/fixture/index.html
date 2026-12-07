@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply for a Plot | Greenbank Community Garden</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <header class="hero">
+    <span class="badge">✨ Applications open for 2027</span>
+    <h1 class="gradient-text">Grow Your Dream Garden 🌱</h1>
+    <p class="subtitle">Unlock the power of community gardening. Join 2,000+ happy gardeners who transformed their lives! 🌻</p>
+  </header>
+
+  <ol class="stepper">
+    <li class="step active"><span>👤</span>About you</li>
+    <li class="step"><span>🌱</span>Your plot</li>
+    <li class="step"><span>🧑‍🌾</span>Experience</li>
+    <li class="step"><span>🤝</span>Community</li>
+  </ol>
+
+  <main class="glass-card">
+    <form action="#" method="post">
+      <fieldset>
+        <legend>👤 ABOUT YOU</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="full-name">Full name</label>
+            <input id="full-name" name="full_name" type="text" placeholder="Jane Doe" required>
+          </div>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" placeholder="07700 900000">
+          </div>
+          <div class="field">
+            <label for="postcode">Postcode</label>
+            <input id="postcode" name="postcode" type="text" placeholder="BS3 4AB" required>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>🌱 YOUR PLOT</legend>
+        <p class="hint">Choose the plot size that fits your vibe ✨</p>
+        <div class="radio-cards">
+          <label class="radio-card"><input type="radio" name="plot_size" value="small" checked><strong>🥕 Small</strong><span>2 × 4 m · £35 / year</span></label>
+          <label class="radio-card"><input type="radio" name="plot_size" value="medium"><strong>🥬 Medium</strong><span>4 × 6 m · £60 / year</span></label>
+          <label class="radio-card"><input type="radio" name="plot_size" value="large"><strong>🌽 Large</strong><span>6 × 8 m · £95 / year</span></label>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="area">Preferred area</label>
+            <select id="area" name="area">
+              <option>No preference</option>
+              <option>North beds (full sun)</option>
+              <option>South beds (part shade)</option>
+              <option>Greenhouse bench</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="start">Earliest start</label>
+            <input id="start" name="start_month" type="month">
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" name="raised_bed"> I need a raised bed (step-free access)</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>🧑‍🌾 EXPERIENCE</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="level">Growing experience</label>
+            <select id="level" name="experience">
+              <option>Complete beginner</option>
+              <option>Some experience</option>
+              <option>Experienced grower</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hours">Hours per week you can give</label>
+            <input id="hours" name="hours_per_week" type="number" min="1" max="40" value="4">
+          </div>
+        </div>
+        <p class="hint">What do you want to grow?</p>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="grow" value="vegetables"> 🥦 Vegetables</label>
+          <label class="chip"><input type="checkbox" name="grow" value="herbs"> 🌿 Herbs</label>
+          <label class="chip"><input type="checkbox" name="grow" value="flowers"> 🌸 Flowers</label>
+          <label class="chip"><input type="checkbox" name="grow" value="fruit"> 🍓 Fruit</label>
+        </div>
+        <div class="field">
+          <label for="notes">Tell us about your gardening journey 💭</label>
+          <textarea id="notes" name="notes" rows="4" placeholder="Share your story..."></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>🤝 COMMUNITY</legend>
+        <p class="hint">Every plot holder helps on two volunteer days a year.</p>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="volunteer" value="sat-am"> Saturday mornings</label>
+          <label class="chip"><input type="checkbox" name="volunteer" value="wed-pm"> Wednesday evenings</label>
+        </div>
+        <div class="field">
+          <label for="heard">How did you hear about us?</label>
+          <select id="heard" name="heard_from">
+            <option>A friend or neighbour</option>
+            <option>Library noticeboard</option>
+            <option>Social media</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" name="agree_rules" required> I agree to the <a href="#">garden rules</a></label>
+        <label class="check"><input type="checkbox" name="newsletter"> Send me the monthly newsletter 💌</label>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" class="btn-ghost">Save draft</button>
+        <button type="submit" class="btn-glow">🚀 Submit Application</button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="footer">Greenbank Community Garden · Registered charity 1180000 · Made with 💚</footer>
+</body>
+</html>

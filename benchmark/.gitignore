@@ -1,1 +1,4 @@
 results/*/raw/
+
+# Per-page screenshots duplicate the side-by-side images; kept locally only.
+results/*/design-shots/
