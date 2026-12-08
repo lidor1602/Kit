@@ -154,7 +154,20 @@ it against `known_marketplaces.json` / `installed_plugins.json` offline:
 
 `npm test` — Node's built-in runner, zero dependencies. Covers the
 SessionStart hook end-to-end (spawned against throwaway config dirs), the
-stack detection against throwaway folders, and the doctor's every verdict.
+stack detection against throwaway folders, the doctor's every verdict, and the
+privacy check (real commits in a throwaway repo).
+
+## Privacy check
+
+This repo is public, so a pre-commit and a commit-msg hook (`scripts/privacy-check.js`) block a commit whose
+added lines, file names or message contain a path on the G: drive, a common secret format, or a term from
+`.privacy-blocklist`. That list is gitignored and stays on your machine: one private term per line (username,
+server IP, private repo names), `#` for comments, `!phrase` to allow a phrase that contains a term (such as the
+public repo name). Without it every commit is blocked. Turn the hooks on once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
 
 ## Project status
 
