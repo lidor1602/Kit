@@ -128,7 +128,7 @@ and the SessionStart hook both run it, so they can't disagree.
 
 ```bash
 node scripts/detect.js [dir]   # {"tags":["javascript","react","typescript","vite"]}
-                               # {"multiRepo":["active/kit","active/shakran", ...]}
+                               # {"multiRepo":["active/my-app","active/other-app", ...]}
 ```
 
 It reads the folder's root and every npm workspace (`package.json` →

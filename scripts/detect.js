@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 
-// ponytail: repos up to two levels down (G:\Claude\active\<repo>); deepen if a layout nests further.
+// ponytail: repos up to two levels down (<projects>\active\<repo>); deepen if a layout nests further.
 const REPO_SEARCH_DEPTH = 2;
 
 const read = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch (_) { return null; } };
