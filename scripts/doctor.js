@@ -14,6 +14,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const REQUIRED_SECTIONS = ['Trusted authors', 'Plugins', 'Skills cheat-sheet', 'Hooks', 'MCPs', 'References'];
 const TEMPLATE = path.join(__dirname, '..', 'templates', 'kit.md');
@@ -99,10 +100,27 @@ function checkPlugins(kit) {
   }
 }
 
+// In a Kit clone (the project has scripts/privacy-check.js) the privacy hooks must be on and the local
+// blocklist present, or private data can reach the public repo.
+function checkPrivacyHooks() {
+  const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  let root;
+  try { root = git(['rev-parse', '--show-toplevel'], process.env.CLAUDE_PROJECT_DIR || process.cwd()); } catch (_) { return; }
+  if (!fs.existsSync(path.join(root, 'scripts', 'privacy-check.js'))) return;
+  let hooksPath = '';
+  try { hooksPath = git(['config', '--get', 'core.hooksPath'], root); } catch (_) { /* unset: git exits 1 */ }
+  if (hooksPath === '.githooks') ok('privacy hooks on (core.hooksPath .githooks)');
+  else warn(`privacy hooks off (core.hooksPath ${hooksPath ? `is "${hooksPath}"` : 'unset'}) — fix: git -C "${root}" config core.hooksPath .githooks`);
+  const list = path.join(root, '.privacy-blocklist');
+  if (fs.existsSync(list)) ok('.privacy-blocklist present');
+  else warn(`.privacy-blocklist missing, so every commit is blocked — fix: create ${list} with one private term per line (README, "Privacy check")`);
+}
+
 console.log(`kit doctor — ${kitPath}`);
 const kit = checkSections('kit.md', kitPath);
 checkSections('templates/kit.md', TEMPLATE);
 if (kit) checkPlugins(kit);
+checkPrivacyHooks();
 console.log(lines.join('\n'));
 console.log(errors ? `\n${errors} problem(s) found.` : '\nAll good.');
 process.exit(errors ? 1 : 0);

@@ -150,6 +150,9 @@ it against `known_marketplaces.json` / `installed_plugins.json` offline:
 - `⚠` listed-but-not-installed, installed-but-not-listed, source/marketplace repo mismatch
 - `✓` row resolves and is installed
 
+Run inside a Kit clone, it also warns, with the fix, when the privacy hooks are off or `.privacy-blocklist` is
+missing (see "Privacy check").
+
 ## Tests
 
 `npm test` — Node's built-in runner, zero dependencies. Covers the
@@ -170,6 +173,8 @@ git config core.hooksPath .githooks
 ```
 
 ## Project status
+
+v3.4.0 — Privacy check: pre-commit and commit-msg hooks block private data (local blocklist), and `/kit-doctor` warns in a Kit clone when they're off or the list is missing.
 
 v3.3.0 — Shared stack detection (`scripts/detect.js`, reads npm workspaces), `/kit` refuses a folder of repos, and a once-only nudge when a project's stack drifts from its trail.
 

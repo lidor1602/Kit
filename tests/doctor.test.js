@@ -31,9 +31,23 @@ function fixture({ kit, marketplaces = {}, installed = {} }) {
   return { kitPath: path.join(root, 'kit.md'), plugins };
 }
 
-function run({ kitPath, plugins }) {
-  const res = spawnSync(process.execPath, [DOCTOR, kitPath, plugins], { encoding: 'utf8' });
+// project: the folder the doctor treats as the current project. Defaults to the fixture's own folder (not a
+// git repo), so the Kit-clone privacy check stays out of the other tests.
+function run({ kitPath, plugins }, project = path.dirname(kitPath)) {
+  const res = spawnSync(process.execPath, [DOCTOR, kitPath, plugins],
+    { encoding: 'utf8', cwd: project, env: { ...process.env, CLAUDE_PROJECT_DIR: project } });
   return { code: res.status, out: res.stdout + res.stderr };
+}
+
+// A throwaway git repo that looks like a Kit clone.
+function kitClone({ hooksOn, list }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-clone-'));
+  spawnSync('git', ['init', '-q'], { cwd: dir });
+  fs.mkdirSync(path.join(dir, 'scripts'));
+  fs.writeFileSync(path.join(dir, 'scripts', 'privacy-check.js'), '');
+  if (hooksOn) spawnSync('git', ['config', 'core.hooksPath', '.githooks'], { cwd: dir });
+  if (list) fs.writeFileSync(path.join(dir, '.privacy-blocklist'), 'term\n');
+  return dir;
 }
 
 const GOOD_ROW = '| superpowers | anthropics/claude-plugins-official | claude-plugins-official | always | skills |';
@@ -103,4 +117,25 @@ test('fails clearly when kit.md does not exist', () => {
   const r = run({ kitPath: path.join(path.dirname(f.kitPath), 'missing.md'), plugins: f.plugins });
   assert.equal(r.code, 1);
   assert.match(r.out, /missing\.md/);
+});
+
+test('in a Kit clone, warns with the fixes when the privacy hooks are off and the list is missing', () => {
+  const clone = kitClone({ hooksOn: false, list: false });
+  const r = run(fixture({ kit: kitMd({ rows: [GOOD_ROW] }), marketplaces: OFFICIAL, installed: INSTALLED_SP }), clone);
+  assert.equal(r.code, 0, r.out); // warnings, not failures
+  assert.match(r.out, /⚠ privacy hooks off \(core\.hooksPath unset\) — fix: git -C ".+" config core\.hooksPath \.githooks/);
+  assert.match(r.out, /⚠ \.privacy-blocklist missing, so every commit is blocked — fix: create .+\.privacy-blocklist/);
+});
+
+test('in a Kit clone with the hooks on and the list present, says so', () => {
+  const clone = kitClone({ hooksOn: true, list: true });
+  const r = run(fixture({ kit: kitMd({ rows: [GOOD_ROW] }), marketplaces: OFFICIAL, installed: INSTALLED_SP }), clone);
+  assert.match(r.out, /✓ privacy hooks on/);
+  assert.match(r.out, /✓ \.privacy-blocklist present/);
+  assert.doesNotMatch(r.out, /⚠/);
+});
+
+test('outside a Kit clone, no privacy lines', () => {
+  const r = run(fixture({ kit: kitMd({ rows: [GOOD_ROW] }), marketplaces: OFFICIAL, installed: INSTALLED_SP }));
+  assert.doesNotMatch(r.out, /privacy/);
 });
