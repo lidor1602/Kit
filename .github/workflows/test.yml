@@ -11,4 +11,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # The secret-hook tests need gitleaks; pinned to the version in SETUP-MANIFEST.md, checked by SHA256.
+      - if: runner.os == 'Linux'
+        run: |
+          curl -sSfL --retry 3 -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tgz" | sha256sum -c -
+          sudo tar xzf gitleaks.tgz -C /usr/local/bin gitleaks
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -MaximumRetryCount 3 -OutFile gitleaks.zip https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip
+          if ((Get-FileHash gitleaks.zip).Hash -ne 'D29144DEFF3A68AA93CED33DDDF84B7FDC26070ADD4AA0F4513094C8332AFC4E') { throw 'gitleaks.zip checksum mismatch' }
+          Expand-Archive gitleaks.zip "$env:RUNNER_TEMP\gitleaks"
+          Add-Content $env:GITHUB_PATH "$env:RUNNER_TEMP\gitleaks"
       - run: npm test

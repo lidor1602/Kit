@@ -69,6 +69,15 @@ sessions know which skills (already inside the installed plugins) to reach for.
 |------|--------|------|-----|
 | awesome-design-md | VoltAgent/awesome-design-md | react, vue, vite, next | Real-world DESIGN.md files (Stripe, Vercel, Tesla) to seed UI work |
 
+## 🧭 Per-project steps (optional — done once per repo)
+
+A `/slash` command is printed for you to type. Any other command `/kit` runs in the repo root after your Y
+(`<kit>` = the Kit plugin folder). Write these rows by hand: they run code.
+
+| Name | Command | Tags | Why |
+|------|---------|------|-----|
+| secret-scan | `node <kit>/scripts/secret-hook.js` | always | gitleaks pre-commit hook that blocks a commit holding a secret. Needs gitleaks installed |
+
 ---
 
 ## How to grow

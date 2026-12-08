@@ -52,7 +52,7 @@ cp <plugin-path>/templates/kit.md ~/.claude/kit.md
 
 ## The kit file format
 
-Six sections. Pick the right one to add to.
+Six sections, plus an optional seventh. Pick the right one to add to.
 
 ```markdown
 ## 🛡️ Trusted authors
@@ -72,9 +72,21 @@ Six sections. Pick the right one to add to.
 
 ## 📚 References
 | Name | Source | Tags | Why |
+
+## 🧭 Per-project steps (optional)
+| Name | Command | Tags | Why |
 ```
 
-See `templates/kit.md` for the full seed file.
+A per-project step is done once per repo. A `/slash` command is printed for you to type; any other command
+`/kit` runs in the repo root (`<kit>` = this plugin's folder). See `templates/kit.md` for the full seed file.
+
+## Secret scan
+
+The per-project step `node <kit>/scripts/secret-hook.js` installs a local pre-commit hook that runs
+[gitleaks](https://github.com/gitleaks/gitleaks) on the staged changes and blocks a commit holding a secret
+(install gitleaks first: `winget install --id Gitleaks.Gitleaks -e`, `brew install gitleaks`). It never touches a
+repo's own hooks; the script's header says what it does instead. `templates/kit.md` has the row. A committer can
+still pass a finding with a `gitleaks:allow` comment or `.gitleaksignore`, by design.
 
 ## Two key model points
 
@@ -158,7 +170,8 @@ missing (see "Privacy check").
 `npm test` — Node's built-in runner, zero dependencies. Covers the
 SessionStart hook end-to-end (spawned against throwaway config dirs), the
 stack detection against throwaway folders, the doctor's every verdict, and the
-privacy check (real commits in a throwaway repo).
+privacy check and secret scan (real commits in throwaway repos). The secret-scan
+commit tests skip when gitleaks isn't installed; CI installs a pinned copy.
 
 ## Privacy check
 
@@ -173,6 +186,8 @@ git config core.hooksPath .githooks
 ```
 
 ## Project status
+
+v3.5.0 — Secret scan: a per-project step installs a gitleaks pre-commit hook, and `/kit` now runs per-project steps that are shell commands (slash commands are still only printed).
 
 v3.4.0 — Privacy check: pre-commit and commit-msg hooks block private data (local blocklist), and `/kit-doctor` warns in a Kit clone when they're off or the list is missing.
 

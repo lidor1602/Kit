@@ -29,8 +29,8 @@ The authoritative kit is always `~/.claude/kit.md`.
 5. `## 🔌 MCPs` — to merge into `~/.claude/settings.json.mcpServers`
 6. `## 📚 References` — non-installable resources (curated lists, design docs). Recorded into trail like cheat-sheet, never auto-installed.
 
-Optional seventh section: `## 🧭 Per-project steps` — commands the user types once per repo
-(user-only skills). Printed in Step 8, never run. Skip it if absent.
+Optional seventh section: `## 🧭 Per-project steps` — things done once per repo: a slash command
+the user types (printed in Step 8, never run) or a shell command Kit runs (Step 6d). Skip it if absent.
 
 ---
 
@@ -85,7 +85,10 @@ Columns: `Name | Source | Tags | Why`
 
 ### Per-project steps table (optional)
 Columns: `Name | Command | Tags | Why`
-- `Command` is what the user types (a slash command). Never run it yourself.
+- A `Command` starting with `/` is a slash command for the user to type (often a user-only skill).
+  Never run it yourself.
+- Any other `Command` is a shell command you run in the project root in Step 6d. `<kit>` in it is
+  this plugin's root folder, two folders above this skill's base directory.
 
 Skip rows with empty `Name`. Trim whitespace from every cell.
 
@@ -135,7 +138,7 @@ For each row in each section:
 - If ANY of its tags appears in the detected-tags set, **include** it.
 - Otherwise, **skip** it.
 
-Count matched/skipped for each of: Plugins, Skills, Hooks, MCPs.
+Count matched/skipped for each of: Plugins, Skills, Hooks, MCPs, Per-project steps.
 
 ---
 
@@ -169,6 +172,11 @@ Render this block (substitute values):
   • <name>                  [<tags>]      <why>
   ...
 
+🧭  <N> PER-PROJECT STEPS match
+  ✓ <name>                  [<tags>]      runs: <command>
+  → <name>                  [<tags>]      you type: <command>
+  ...
+
 ⏭️  <N> items don't match this stack — skipped
 
 Install all? [Y / n / pick]
@@ -177,6 +185,7 @@ Install all? [Y / n / pick]
 - `✓` = will install (not already present)
 - `•` = will record but not install (skills cheat-sheet entries)
 - `◯` = already installed (will skip)
+- `→` = a slash command the user types; Kit only prints it
 - If a section has 0 matches, OMIT the whole section header
 
 Wait for user answer:
@@ -237,6 +246,19 @@ For each matched MCPs row:
    - Empty input → skip this MCP entirely (no partial install).
 5. Build the entry; show the user a diff (mask secret VALUES as `***`); write.
 
+### 6d. Per-project steps (shell commands)
+
+These rows are hand-written by the user (`/kit-add` never writes this table), and they run code, so:
+- Run only the rows the user approved in Step 5 (with `pick`, only the kept ones).
+- Run each command exactly as shown there, once, after replacing `<kit>` with the plugin root.
+- Never add to, chain onto or edit a command.
+
+For each approved row whose `Command` doesn't start with `/`, run it in the project root, then read the exit code:
+- `0`: done. Its output says whether it installed something or found it already there.
+- `2`: left alone on purpose (e.g. the repo has its own hook). This is not a failure. Show its output,
+  which says what the user can add by hand.
+- Anything else: failed. Show its output (it says what to do, e.g. install a tool) and go on to the next step.
+
 ---
 
 ## Step 7 — Write the Trail (includes preferred skills cheat-sheet)
@@ -271,6 +293,9 @@ when working in this project.)
 ## 🔌 MCPs merged into ~/.claude/settings.json
 - <name>
 
+## 🧭 Per-project steps
+- <name> — done / already there / left alone: <its reason> / failed: <its reason>
+
 ## 📚 References available for this stack
 (External resources, not installed. Pull what you need into the project when relevant.)
 
@@ -298,10 +323,11 @@ Final compact summary to the user:
    Skills:   N preferred skills recorded for stack
    Hooks:    N installed, M already present
    MCPs:     N installed, M already present
+   Steps:    N run, M already done, L left alone, K failed (one line each on why)
    Trail:    .claude/KIT_INSTALLED.md
 ```
 
-Then, for each matched Per-project steps row, print one line for the user to act on:
+Then, for each matched Per-project steps row with a slash command, print one line for the user to act on:
 
 ```
 → Type in this repo once: <Command>   (<Why>)
